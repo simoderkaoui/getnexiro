@@ -4831,3 +4831,35 @@ msgstr "Rôle (multilingue)"
 
 msgid "Bio (Multilingual)"
 msgstr "Bio (multilingue)"
+
+msgid ""
+"HTML allowed. Use headings, paragraphs, lists, and code blocks for "
+"structure."
+msgstr ""
+"HTML autorisé. Utilisez des titres, paragraphes, listes et blocs de code "
+"pour la structure."
+
+msgid "French translation. Leave blank to auto-fallback to English."
+msgstr ""
+"Traduction française. Laissez vide pour revenir automatiquement à l'anglais."
+
+msgid "Arabic translation. Leave blank to auto-fallback to English."
+msgstr ""
+"Traduction arabe. Laissez vide pour revenir automatiquement à l'anglais."
+
+msgid ""
+"Comma-separated tags for filtering and SEO, e.g. \"Django, Python, Web "
+"Development\""
+msgstr "Tags séparés par des virgules pour le filtrage et le SEO"
+
+msgid "Subscriber Info"
+msgstr "Infos abonné"
+
+msgid "Status & Confirmation"
+msgstr "Statut et confirmation"
+
+msgid "Source & Campaign"
+msgstr "Source et campagne"
+
+msgid "Timestamps"
+msgstr "Horodatages"

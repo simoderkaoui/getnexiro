@@ -44,7 +44,7 @@ def home(request):
     ctx = _get_common_context()
     ctx.update({
         'featured_services': Service.objects.filter(is_featured=True)[:6],
-        'featured_projects': Project.objects.filter(is_featured=True)[:6],
+        'featured_projects': Project.objects.filter(is_featured=True).select_related('category')[:6],
         'stats': Stat.objects.all()[:4],
         'testimonials': Testimonial.objects.filter(is_featured=True, is_verified=True)[:3],
         'client_logos': ClientLogo.objects.all()[:8],
@@ -116,9 +116,9 @@ def project_detail(request, slug):
     gallery_images = list(project.gallery_images.all())
 
     # Related projects
-    related_projects = Project.objects.filter(category=project.category).exclude(pk=project.pk)[:3]
+    related_projects = Project.objects.filter(category=project.category).select_related('category').exclude(pk=project.pk)[:3]
     if not related_projects.exists():
-        related_projects = Project.objects.exclude(pk=project.pk)[:3]
+        related_projects = Project.objects.select_related('category').exclude(pk=project.pk)[:3]
 
     ctx.update({
         'project': project,

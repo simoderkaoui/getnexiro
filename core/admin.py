@@ -849,14 +849,30 @@ class BookingAdmin(admin.ModelAdmin):
 
 @admin.register(Subscriber)
 class SubscriberAdmin(admin.ModelAdmin):
-    list_display = ('email', 'language', 'is_confirmed', 'status', 'source', 'lead_magnet', 'created_at', 'unsubscribed_at')
+    list_display = ('email', 'name', 'language', 'is_confirmed', 'status', 'source', 'lead_magnet', 'created_at', 'unsubscribed_at')
     list_filter = ('is_confirmed', 'status', 'language', 'source', 'lead_magnet', 'consent', 'created_at')
     list_editable = ('status', 'is_confirmed')
     search_fields = ('email', 'name', 'source', 'source_page')
     readonly_fields = ('created_at', 'unsubscribed_at', 'confirmation_token', 'token_created_at')
     date_hierarchy = 'created_at'
     ordering = ('-created_at',)
+    list_per_page = 50
     actions = [export_as_csv]
+
+    fieldsets = (
+        (_('Subscriber Info'), {
+            'fields': ('email', 'name', 'language', 'consent'),
+        }),
+        (_('Status & Confirmation'), {
+            'fields': ('status', 'is_confirmed', 'confirmation_token', 'token_created_at'),
+        }),
+        (_('Source & Campaign'), {
+            'fields': ('source', 'source_page', 'lead_magnet'),
+        }),
+        (_('Timestamps'), {
+            'fields': ('created_at', 'unsubscribed_at'),
+        }),
+    )
 
     def has_add_permission(self, request):
         return True

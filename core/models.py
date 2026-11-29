@@ -933,6 +933,7 @@ class Author(models.Model):
     class Meta:
         verbose_name = _('Author')
         verbose_name_plural = _('Authors')
+        ordering = ['name']
 
 
 class BlogPost(models.Model):
@@ -954,9 +955,9 @@ class BlogPost(models.Model):
     excerpt_fr = models.TextField(_('Excerpt / Summary (FR)'), max_length=500, blank=True, default='')
     excerpt_ar = models.TextField(_('Excerpt / Summary (AR)'), max_length=500, blank=True, default='')
 
-    body_en = models.TextField(_('Body (EN)'))
-    body_fr = models.TextField(_('Body (FR)'), blank=True, default='')
-    body_ar = models.TextField(_('Body (AR)'), blank=True, default='')
+    body_en = models.TextField(_('Body (EN)'), help_text=_('HTML allowed. Use headings, paragraphs, lists, and code blocks for structure.'))
+    body_fr = models.TextField(_('Body (FR)'), blank=True, default='', help_text=_('French translation. Leave blank to auto-fallback to English.'))
+    body_ar = models.TextField(_('Body (AR)'), blank=True, default='', help_text=_('Arabic translation. Leave blank to auto-fallback to English.'))
 
     # SEO meta
     meta_title_en = models.CharField(_('SEO Title (EN)'), max_length=70, blank=True, default='', help_text=_('Overrides title in <title> tag. Max 70 chars.'))
@@ -997,7 +998,8 @@ class BlogPost(models.Model):
         default=5,
         help_text=_('Estimated reading time. Automatically calculated if left empty.')
     )
-    tags = models.CharField(_('Tags (comma-separated)'), max_length=300, blank=True, default='')
+    tags = models.CharField(_('Tags (comma-separated)'), max_length=300, blank=True, default='',
+        help_text=_('Comma-separated tags for filtering and SEO, e.g. "Django, Python, Web Development"'))
 
     # Publishing
     status = models.CharField(

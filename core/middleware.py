@@ -265,3 +265,40 @@ class UrlNormalizationMiddleware:
             return HttpResponsePermanentRedirect(target)
 
         return self.get_response(request)
+
+
+class SecurityHeadersMiddleware:
+    """
+    Adds additional security headers to all responses:
+    - Permissions-Policy: restrict access to sensitive browser APIs
+    - Content-Security-Policy: restrict resource loading to trusted origins
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+
+        # Permissions-Policy — restrict sensitive APIs
+        response['Permissions-Policy'] = (
+            'camera=(), microphone=(), geolocation=(), '
+            'payment=(), usb=(), magnetometer=(), gyroscope=()'
+        )
+
+        # Content-Security-Policy — allow only trusted origins
+        # Relaxed enough for GTM, Google Fonts, YouTube embeds, and inline styles
+        if not request.path.startswith('/admin/'):
+            response['Content-Security-Policy'] = (
+                "default-src 'self'; "
+                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com; "
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                "font-src 'self' https://fonts.gstatic.com; "
+                "img-src 'self' data: https: blob:; "
+                "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com; "
+                "frame-src 'self' https://www.google.com https://www.youtube.com https://www.googletagmanager.com; "
+                "object-src 'none'; "
+                "base-uri 'self'; "
+                "form-action 'self'"
+            )
+
+        return response

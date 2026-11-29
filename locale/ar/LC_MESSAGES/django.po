@@ -4674,3 +4674,32 @@ msgstr "الدور (متعدد اللغات)"
 
 msgid "Bio (Multilingual)"
 msgstr "السيرة الذاتية (متعدد اللغات)"
+
+msgid ""
+"HTML allowed. Use headings, paragraphs, lists, and code blocks for "
+"structure."
+msgstr ""
+"يُسمح باستخدام HTML. استخدم العناوين والفقرات والقوائم وكتل الأكواد للتنسيق."
+
+msgid "French translation. Leave blank to auto-fallback to English."
+msgstr "الترجمة الفرنسية. اتركه فارغًا للعودة تلقائيًا إلى الإنجليزية."
+
+msgid "Arabic translation. Leave blank to auto-fallback to English."
+msgstr "الترجمة العربية. اتركه فارغًا للعودة تلقائيًا إلى الإنجليزية."
+
+msgid ""
+"Comma-separated tags for filtering and SEO, e.g. \"Django, Python, Web "
+"Development\""
+msgstr "وسوم مفصولة بفواصل للتصفية وتحسين محركات البحث"
+
+msgid "Subscriber Info"
+msgstr "معلومات المشترك"
+
+msgid "Status & Confirmation"
+msgstr "الحالة والتأكيد"
+
+msgid "Source & Campaign"
+msgstr "المصدر والحملة"
+
+msgid "Timestamps"
+msgstr "الطوابع الزمنية"
