@@ -40,9 +40,39 @@
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.4">
+    <style>
+        .skip-to-content {
+            position: fixed;
+            top: -200px;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            clip-path: inset(50%);
+            z-index: 100000;
+        }
+        .skip-to-content:focus-visible {
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            height: auto;
+            overflow: visible;
+            opacity: 1;
+            pointer-events: auto;
+            clip-path: none;
+        }
+        [dir="rtl"] .skip-to-content:focus-visible {
+            left: auto;
+            right: 50%;
+            transform: translateX(50%);
+        }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.5">
     {% if LANGUAGE_BIDI %}
-    <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.3">
+    <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.4">
     {% endif %}
 
     {# ── JSON-LD Structured Data (Organization + LocalBusiness) ── #}
