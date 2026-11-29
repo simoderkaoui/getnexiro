@@ -527,7 +527,7 @@ class AuthorAdmin(admin.ModelAdmin):
 @admin.register(BlogPost)
 class BlogPostAdmin(admin.ModelAdmin):
     save_on_top = True
-    list_display = ('image_preview_list', 'title_en', 'category', 'author', 'status', 'noindex', 'index_in_sitemap', 'is_featured', 'published_at')
+    list_display = ('image_preview_list', 'title_en', 'category', 'author', 'status', 'reading_time_minutes', 'noindex', 'index_in_sitemap', 'is_featured', 'published_at')
     list_display_links = ('title_en',)
     list_filter = ('status', 'noindex', 'index_in_sitemap', 'is_featured', 'category')
     list_editable = ('status', 'noindex', 'index_in_sitemap', 'is_featured')
@@ -536,10 +536,18 @@ class BlogPostAdmin(admin.ModelAdmin):
     date_hierarchy = 'published_at'
     ordering = ('-published_at', '-created_at')
     readonly_fields = ('image_preview',)
+    actions = ('make_published', 'make_draft', 'recalculate_reading_time')
 
     fieldsets = (
         (_('Title & Slug'), {
             'fields': ('title_en', 'title_fr', 'title_ar', 'slug'),
+        }),
+        (_('Publishing & Author'), {
+            'fields': (
+                ('status', 'is_featured', 'published_at'),
+                ('author', 'author_name', 'reading_time_minutes'),
+            ),
+            'description': _('Control publication status, publish date, author, and reading time.'),
         }),
         (_('Featured Cover Image & Media'), {
             'fields': ('featured_image', 'image_preview', 'featured_image_alt', 'category', 'tags'),
@@ -547,23 +555,46 @@ class BlogPostAdmin(admin.ModelAdmin):
         }),
         (_('Excerpt / Summary (Multilingual)'), {
             'fields': ('excerpt_en', 'excerpt_fr', 'excerpt_ar'),
+            'classes': ('collapse',),
+            'description': _('Short summary shown on cards and search results. Click to expand translations.'),
         }),
-        (_('Body (Multilingual)'), {
-            'fields': ('body_en', 'body_fr', 'body_ar'),
+        (_('Body Content (English)'), {
+            'fields': ('body_en',),
+        }),
+        (_('Body Content (Translations)'), {
+            'fields': ('body_fr', 'body_ar'),
+            'classes': ('collapse',),
+            'description': _('French and Arabic translated bodies. Expand to view or edit.'),
         }),
         (_('SEO Meta & Indexation'), {
             'fields': ('noindex', 'index_in_sitemap',
                        'meta_title_en', 'meta_title_fr', 'meta_title_ar',
                        'meta_description_en', 'meta_description_fr', 'meta_description_ar',
                        'meta_keywords'),
-        }),
-        (_('Author & Reading'), {
-            'fields': ('author', 'author_name', 'reading_time_minutes'),
-        }),
-        (_('Publishing'), {
-            'fields': ('status', 'is_featured', 'published_at'),
+            'classes': ('collapse',),
         }),
     )
+
+    def make_published(self, request, queryset):
+        from django.utils import timezone
+        updated = queryset.update(status='published', published_at=timezone.now())
+        self.message_user(request, f"{updated} blog post(s) marked as Published.")
+    make_published.short_description = _("Mark selected posts as Published")
+
+    def make_draft(self, request, queryset):
+        updated = queryset.update(status='draft')
+        self.message_user(request, f"{updated} blog post(s) marked as Draft.")
+    make_draft.short_description = _("Mark selected posts as Draft")
+
+    def recalculate_reading_time(self, request, queryset):
+        count = 0
+        for post in queryset:
+            words = len((post.body_en or post.body_fr or post.body_ar or '').split())
+            post.reading_time_minutes = max(1, round(words / 200)) if words else 5
+            post.save(update_fields=['reading_time_minutes'])
+            count += 1
+        self.message_user(request, f"Recalculated reading time for {count} post(s).")
+    recalculate_reading_time.short_description = _("Recalculate reading time for selected posts")
 
     def image_preview(self, obj):
         if obj and obj.featured_image:

@@ -4776,3 +4776,46 @@ msgstr "Aucune image téléversée pour le moment"
 
 msgid "Cover"
 msgstr "Couverture"
+
+msgid "Author Display Name"
+msgstr "Nom d'auteur affiché"
+
+msgid "Optional. Defaults to the Author Profile name if selected."
+msgstr "Optionnel. Utilise le nom du profil auteur s'il est sélectionné."
+
+msgid "Estimated reading time. Automatically calculated if left empty."
+msgstr "Temps de lecture estimé. Calculé automatiquement si laissé vide."
+
+msgid "Publishing & Author"
+msgstr "Publication & Auteur"
+
+msgid "Control publication status, publish date, author, and reading time."
+msgstr ""
+"Contrôlez le statut de publication, la date, l'auteur et le temps de "
+"lecture."
+
+msgid ""
+"Short summary shown on cards and search results. Click to expand "
+"translations."
+msgstr ""
+"Court résumé affiché sur les cartes et résultats de recherche. Cliquez pour "
+"développer les traductions."
+
+msgid "Body Content (English)"
+msgstr "Contenu (Anglais)"
+
+msgid "Body Content (Translations)"
+msgstr "Contenu (Traductions)"
+
+msgid "French and Arabic translated bodies. Expand to view or edit."
+msgstr ""
+"Corps traduits en français et arabe. Développez pour voir ou modifier."
+
+msgid "Mark selected posts as Published"
+msgstr "Marquer les articles sélectionnés comme Publiés"
+
+msgid "Mark selected posts as Draft"
+msgstr "Marquer les articles sélectionnés comme Brouillon"
+
+msgid "Recalculate reading time for selected posts"
+msgstr "Recalculer le temps de lecture des articles sélectionnés"

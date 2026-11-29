@@ -984,12 +984,29 @@ class BlogPost(models.Model):
         Author, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='posts', verbose_name=_('Author Profile'),
     )
-    author_name = models.CharField(_('Author Name (Legacy)'), max_length=100, default='getNexiro Team')
-    reading_time_minutes = models.PositiveIntegerField(_('Reading Time (minutes)'), default=5)
+    author_name = models.CharField(
+        _('Author Display Name'),
+        max_length=100,
+        blank=True,
+        default='getNexiro Team',
+        help_text=_('Optional. Defaults to the Author Profile name if selected.')
+    )
+    reading_time_minutes = models.PositiveIntegerField(
+        _('Reading Time (minutes)'),
+        blank=True,
+        default=5,
+        help_text=_('Estimated reading time. Automatically calculated if left empty.')
+    )
     tags = models.CharField(_('Tags (comma-separated)'), max_length=300, blank=True, default='')
 
     # Publishing
-    status = models.CharField(_('Status'), max_length=10, choices=STATUS_CHOICES, default='draft')
+    status = models.CharField(
+        _('Status'),
+        max_length=10,
+        choices=STATUS_CHOICES,
+        blank=True,
+        default='draft'
+    )
     is_featured = models.BooleanField(_('Featured'), default=False)
     published_at = models.DateTimeField(_('Published At'), null=True, blank=True)
     created_at = models.DateTimeField(_('Created At'), auto_now_add=True)
@@ -1035,7 +1052,34 @@ class BlogPost(models.Model):
     def get_absolute_url(self):
         return reverse('core:blog_detail', kwargs={'slug': self.slug})
 
+    def clean(self):
+        super().clean()
+        if not self.status:
+            self.status = 'draft'
+        if not self.author_name:
+            if self.author and self.author.name:
+                self.author_name = self.author.name
+            else:
+                self.author_name = 'getNexiro Team'
+        if not self.reading_time_minutes:
+            words = len((self.body_en or self.body_fr or self.body_ar or '').split())
+            self.reading_time_minutes = max(1, round(words / 200)) if words else 5
+
     def save(self, *args, **kwargs):
+        if not self.status:
+            self.status = 'draft'
+        if not self.author_name:
+            if self.author and self.author.name:
+                self.author_name = self.author.name
+            else:
+                self.author_name = 'getNexiro Team'
+        if not self.reading_time_minutes:
+            words = len((self.body_en or self.body_fr or self.body_ar or '').split())
+            self.reading_time_minutes = max(1, round(words / 200)) if words else 5
+        if self.status == 'published' and not self.published_at:
+            from django.utils import timezone
+            self.published_at = timezone.now()
+
         if not self.slug:
             base_slug = slugify(self.title_en or f'post-{self.pk or ""}')
             if not base_slug:

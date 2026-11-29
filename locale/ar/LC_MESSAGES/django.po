@@ -4624,3 +4624,41 @@ msgstr "لم يتم رفع أي صورة بعد"
 
 msgid "Cover"
 msgstr "الغلاف"
+
+msgid "Author Display Name"
+msgstr "اسم الكاتب المعروض"
+
+msgid "Optional. Defaults to the Author Profile name if selected."
+msgstr "اختياري. يتم تعيينه تلقائياً من ملف الكاتب إذا تم اختياره."
+
+msgid "Estimated reading time. Automatically calculated if left empty."
+msgstr "وقت القراءة التقديري. يُحسب تلقائياً إذا تُرك فارغاً."
+
+msgid "Publishing & Author"
+msgstr "النشر والكاتب"
+
+msgid "Control publication status, publish date, author, and reading time."
+msgstr "التحكم بحالة النشر، تاريخ النشر، الكاتب، ووقت القراءة."
+
+msgid ""
+"Short summary shown on cards and search results. Click to expand "
+"translations."
+msgstr "ملخص قصير يُعرض في البطاقات ونتائج البحث. انقر لتوسيع الترجمات."
+
+msgid "Body Content (English)"
+msgstr "المحتوى (الإنجليزية)"
+
+msgid "Body Content (Translations)"
+msgstr "المحتوى (الترجمات)"
+
+msgid "French and Arabic translated bodies. Expand to view or edit."
+msgstr "النصوص المترجمة بالفرنسية والعربية. قم بالتوسيع للعرض أو التعديل."
+
+msgid "Mark selected posts as Published"
+msgstr "وضع علامة منشور على المقالات المحددة"
+
+msgid "Mark selected posts as Draft"
+msgstr "وضع علامة مسودة على المقالات المحددة"
+
+msgid "Recalculate reading time for selected posts"
+msgstr "إعادة حساب وقت القراءة للمقالات المحددة"
