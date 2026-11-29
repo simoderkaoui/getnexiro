@@ -171,8 +171,14 @@ class ServiceAdmin(admin.ModelAdmin):
 
 @admin.register(ProjectCategory)
 class ProjectCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name_en', 'name_fr', 'name_ar', 'slug')
+    list_display = ('name_en', 'name_fr', 'name_ar', 'slug', 'project_count')
+    search_fields = ('name_en', 'name_fr', 'name_ar')
     prepopulated_fields = {'slug': ('name_en',)}
+    ordering = ('name_en',)
+
+    @admin.display(description=_('Projects'))
+    def project_count(self, obj):
+        return obj.project_set.count()
 
 
 class SafeProjectImageFormSet(BaseInlineFormSet):
@@ -512,16 +518,43 @@ class StoreItemAdmin(admin.ModelAdmin):
 
 @admin.register(BlogCategory)
 class BlogCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name_en', 'name_fr', 'name_ar', 'slug')
+    list_display = ('name_en', 'name_fr', 'name_ar', 'slug', 'post_count')
+    search_fields = ('name_en', 'name_fr', 'name_ar')
     prepopulated_fields = {'slug': ('name_en',)}
+    ordering = ('name_en',)
+
+    @admin.display(description=_('Posts'))
+    def post_count(self, obj):
+        return obj.blogpost_set.count()
 
 
 @admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug', 'role_en', 'is_active')
+    list_display = ('name', 'slug', 'role_en', 'is_active', 'post_count')
     list_filter = ('is_active',)
     search_fields = ('name', 'role_en', 'bio_en')
     prepopulated_fields = {'slug': ('name',)}
+    ordering = ('name',)
+
+    fieldsets = (
+        (_('Profile'), {
+            'fields': ('name', 'slug', 'photo', 'is_active'),
+        }),
+        (_('Role (Multilingual)'), {
+            'fields': ('role_en', 'role_fr', 'role_ar'),
+        }),
+        (_('Bio (Multilingual)'), {
+            'fields': ('bio_en', 'bio_fr', 'bio_ar'),
+        }),
+        (_('Social Links'), {
+            'fields': ('twitter_url', 'linkedin_url', 'github_url', 'website_url'),
+            'classes': ('collapse',),
+        }),
+    )
+
+    @admin.display(description=_('Posts'))
+    def post_count(self, obj):
+        return obj.blogpost_set.count()
 
 
 @admin.register(BlogPost)
@@ -695,6 +728,7 @@ class PackageAdmin(admin.ModelAdmin):
     list_display = ('name_en', 'price_starting_from', 'is_featured', 'is_active', 'order')
     list_filter = ('is_featured', 'is_active')
     list_editable = ('is_featured', 'is_active', 'order')
+    search_fields = ('name_en', 'name_fr', 'name_ar', 'tagline_en')
     prepopulated_fields = {'slug': ('name_en',)}
     ordering = ('order',)
     inlines = [PackageFeatureInline]

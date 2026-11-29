@@ -15,3 +15,7 @@ test_err.log
 scratch/
 email_debug.log
 tmp/restart.txt
+
+# Cache and log directories
+cache/
+logs/*.log

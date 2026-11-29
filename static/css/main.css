@@ -6192,3 +6192,51 @@ body.sticky-cta-active .back-to-top {
 
 
 
+
+
+/* ── Accessibility ── */
+
+/* Skip-to-content link (visible only on keyboard focus) */
+.skip-to-content {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-primary);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 0 0 8px 8px;
+    font-weight: 600;
+    font-size: 14px;
+    z-index: 100000;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+.skip-to-content:focus {
+    top: 0;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .page-loader { display: none !important; }
+    .ambient-glow { display: none !important; }
+    .hero-title .text-gradient { background-size: 100% !important; }
+}
+
+/* Print styles */
+@media print {
+    .navbar-wrapper, .footer, .cookie-consent-banner,
+    .sticky-mini-cta, .ambient-glow, .page-loader,
+    .mobile-nav-toggle, .navbar-actions { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .main-content { padding: 0 !important; }
+    a[href]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #666; }
+}

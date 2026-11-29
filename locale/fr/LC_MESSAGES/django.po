@@ -4819,3 +4819,15 @@ msgstr "Marquer les articles sélectionnés comme Brouillon"
 
 msgid "Recalculate reading time for selected posts"
 msgstr "Recalculer le temps de lecture des articles sélectionnés"
+
+msgid "Skip to main content"
+msgstr "Passer au contenu principal"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Role (Multilingual)"
+msgstr "Rôle (multilingue)"
+
+msgid "Bio (Multilingual)"
+msgstr "Bio (multilingue)"

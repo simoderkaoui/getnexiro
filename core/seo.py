@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.conf import settings
 from django.urls import reverse
 from django.utils.translation import activate
+from django.views.decorators.cache import cache_page
 from core.models import Service, Project, BlogPost, BlogCategory, CityServicePage, LegalPage, SiteConfig, Author
 
 
@@ -36,6 +37,7 @@ Sitemap: {site_url}/sitemap.xml
     return HttpResponse(content.strip(), content_type='text/plain')
 
 
+@cache_page(60 * 30)  # Cache sitemap for 30 minutes
 def sitemap_xml(request):
     """
     Generate an accurate multilingual sitemap.xml with xhtml:link alternates.

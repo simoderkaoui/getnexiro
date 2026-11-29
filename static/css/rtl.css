@@ -306,3 +306,11 @@
 [dir="rtl"] .demo-table td {
     text-align: right;
 }
+
+
+/* Skip-to-content RTL */
+.skip-to-content {
+    left: auto;
+    right: 50%;
+    transform: translateX(50%);
+}

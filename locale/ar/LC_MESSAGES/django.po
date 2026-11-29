@@ -4662,3 +4662,15 @@ msgstr "وضع علامة مسودة على المقالات المحددة"
 
 msgid "Recalculate reading time for selected posts"
 msgstr "إعادة حساب وقت القراءة للمقالات المحددة"
+
+msgid "Skip to main content"
+msgstr "تخطي إلى المحتوى الرئيسي"
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Role (Multilingual)"
+msgstr "الدور (متعدد اللغات)"
+
+msgid "Bio (Multilingual)"
+msgstr "السيرة الذاتية (متعدد اللغات)"

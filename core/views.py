@@ -48,7 +48,7 @@ def home(request):
         'stats': Stat.objects.all()[:4],
         'testimonials': Testimonial.objects.filter(is_featured=True, is_verified=True)[:3],
         'client_logos': ClientLogo.objects.all()[:8],
-        'latest_posts': BlogPost.objects.filter(status='published')[:3],
+        'latest_posts': BlogPost.objects.filter(status='published').select_related('category', 'author')[:3],
         'faqs': FAQ.objects.filter(is_active=True, section__in=['general', 'pricing', 'process'])[:6],
     })
     ctx['page_seo_title'] = get_localized(ctx['config'], 'home_seo_title')
@@ -149,8 +149,8 @@ def service_detail(request, slug):
 
     # Related services, projects, posts & FAQs
     related_services = Service.objects.exclude(pk=service.pk)[:3]
-    related_projects = Project.objects.filter(is_featured=True)[:3]
-    related_posts = BlogPost.objects.filter(status='published', noindex=False)[:3]
+    related_projects = Project.objects.filter(is_featured=True).select_related('category')[:3]
+    related_posts = BlogPost.objects.filter(status='published', noindex=False).select_related('category', 'author')[:3]
     service_faqs = list(service.faqs.filter(is_active=True))
     if not service_faqs:
         service_faqs = list(FAQ.objects.filter(is_active=True, section='services')[:4])
@@ -263,9 +263,9 @@ def blog_detail(request, slug):
 
     related_posts = BlogPost.objects.filter(
         status='published', noindex=False, category=post.category
-    ).exclude(pk=post.pk)[:3]
+    ).exclude(pk=post.pk).select_related('category', 'author')[:3]
     if not related_posts.exists():
-        related_posts = BlogPost.objects.filter(status='published', noindex=False).exclude(pk=post.pk)[:3]
+        related_posts = BlogPost.objects.filter(status='published', noindex=False).exclude(pk=post.pk).select_related('category', 'author')[:3]
 
     relevant_services = Service.objects.all()[:4]
 
@@ -962,7 +962,7 @@ def blog_rss_feed(request):
         language=lang,
     )
 
-    posts = BlogPost.objects.filter(status='published').order_by('-published_at')[:20]
+    posts = BlogPost.objects.filter(status='published').select_related('category', 'author').order_by('-published_at')[:20]
     for post in posts:
         feed.add_item(
             title=post.title,
