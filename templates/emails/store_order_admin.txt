@@ -1,0 +1,12 @@
+New Store Order: {{ order.order_number }}
+Customer: {{ order.customer_name }} ({{ order.customer_email }} / {{ order.customer_phone }})
+Destination: {{ order.address_line }}, {{ order.city }}, {{ order.postal_code }}, {{ order.country_name }}
+Payment: {{ order.get_payment_method_display }} — {{ order.get_payment_status_display }}
+Total Charged: {{ order.total_amount }} {{ order.currency }} (${{ order.total_usd }} USD)
+Supplier Cost: ${{ order.supplier_cost_usd }} USD | Net Profit: ${{ order.estimated_profit_usd }} USD
+
+Dropship Fulfillment Items:
+{% for item in items %}- {{ item.quantity }}x {{ item.product_title }} [{{ item.product_sku }}] | Supplier: {{ item.supplier_name }} ({{ item.supplier_sku }}) {{ item.supplier_product_url }}
+{% endfor %}
+
+Open in Admin: {{ admin_url }}

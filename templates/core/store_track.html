@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block seo %}
+{% render_seo title=page_seo_title description="Track your getNexiro Store physical dropship shipment or retrieve digital product downloads." noindex=True %}
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 8rem;">
+    <div class="container" style="max-width: 540px;">
+        <div class="glass-card" style="padding: 2.5rem;">
+            <div class="badge-tag">📦 {% trans "Order Lookup" %}</div>
+            <h1 style="margin: 0.75rem 0 0.5rem;">{% trans "Track Your Store Order" %}</h1>
+            <p class="text-dim" style="margin-bottom: 1.5rem;">
+                {% trans "Enter your Order Number (e.g. NX-20261204-A1B2) and checkout email to view carrier tracking or instant digital downloads." %}
+            </p>
+
+            {% if error %}
+            <div class="store-error-banner" style="margin-bottom: 1.25rem;">{{ error }}</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="trackOrderNum" class="form-label">{% trans "Order Number" %}</label>
+                    <input type="text" id="trackOrderNum" name="order_number" required class="form-input" placeholder="NX-20261204-XXXX">
+                </div>
+                <div class="form-group">
+                    <label for="trackEmail" class="form-label">{% trans "Email Address" %}</label>
+                    <input type="email" id="trackEmail" name="email" required class="form-input" placeholder="you@company.com">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-full btn-glow" style="margin-top: 0.75rem;">
+                    {% trans "Find Order" %} →
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% if lang == 'fr' %}Bonjour {{ order.customer_name }},
+
+Merci pour votre commande sur getNexiro Store !
+Numéro de commande : {{ order.order_number }}
+Statut du paiement : {{ order.get_payment_status_display }}
+Total : {{ order.total_amount }} {{ order.currency }}
+{% elif lang == 'ar' %}مرحباً {{ order.customer_name }}،
+
+شكراً لطلبك من متجر getNexiro!
+رقم الطلب: {{ order.order_number }}
+حالة الدفع: {{ order.get_payment_status_display }}
+المجموع: {{ order.total_amount }} {{ order.currency }}
+{% else %}Hi {{ order.customer_name }},
+
+Thank you for your order with getNexiro Store!
+Order Number: {{ order.order_number }}
+Payment Status: {{ order.get_payment_status_display }}
+Total: {{ order.total_amount }} {{ order.currency }}
+{% endif %}
+
+Items:
+{% for item in items %}- {{ item.quantity }}x {{ item.product_title }}{% if item.selected_variant %} ({{ item.selected_variant }}){% endif %} — {{ item.line_total }} {{ order.currency }}
+{% endfor %}
+
+Track your order & access digital downloads:
+{{ order_url }}
+
+-- getNexiro Store (https://getnexiro.com)

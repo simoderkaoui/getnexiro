@@ -11,7 +11,9 @@ from django.utils.translation import gettext_lazy as _
 from .models import (
     SiteConfig, Service, ServiceSolution, ProjectCategory, Project, ProjectImage,
     TeamMember, Testimonial, ClientLogo, Stat, ContactMessage,
-    CompanyValue, ProcessStep, StoreItem, BlogCategory, BlogPost, Author,
+    CompanyValue, ProcessStep, StoreCategory, DropshipSupplier, StoreItem,
+    StoreOrder, StoreOrderItem, StorePaymentTransaction,
+    BlogCategory, BlogPost, Author,
     LegalPage, FAQ,
     Package, PackageFeature, PricingRule, QuoteRequest,
     WeeklyAvailability, Booking, Subscriber,
@@ -493,28 +495,200 @@ class ProcessStepAdmin(admin.ModelAdmin):
     )
 
 
+@admin.register(StoreCategory)
+class StoreCategoryAdmin(admin.ModelAdmin):
+    list_display = ('icon', 'name_en', 'name_fr', 'name_ar', 'slug', 'product_count', 'is_active', 'order')
+    list_editable = ('is_active', 'order')
+    search_fields = ('name_en', 'name_fr', 'name_ar', 'slug')
+    prepopulated_fields = {'slug': ('name_en',)}
+    ordering = ('order', 'name_en')
+
+    @admin.display(description=_('Products'))
+    def product_count(self, obj):
+        return obj.items.count()
+
+
+@admin.register(DropshipSupplier)
+class DropshipSupplierAdmin(admin.ModelAdmin):
+    list_display = ('name', 'platform', 'supports_morocco', 'supports_international', 'default_shipping_days_min', 'default_shipping_days_max', 'is_active')
+    list_filter = ('platform', 'supports_morocco', 'supports_international', 'is_active')
+    list_editable = ('is_active',)
+    search_fields = ('name', 'website_url', 'notes')
+    ordering = ('name',)
+
+
 @admin.register(StoreItem)
 class StoreItemAdmin(admin.ModelAdmin):
-    list_display = ('title_en', 'title_fr', 'title_ar', 'emoji', 'badge_en', 'is_active', 'order')
-    list_editable = ('is_active', 'order')
-    list_filter = ('is_active',)
-    search_fields = ('title_en', 'title_fr', 'title_ar')
-    ordering = ('order',)
+    save_on_top = True
+    list_display = ('thumb_preview', 'title_en', 'category', 'product_type', 'price_usd', 'profit_badge', 'supplier', 'is_featured', 'is_active', 'sales_count', 'order')
+    list_display_links = ('title_en',)
+    list_editable = ('price_usd', 'is_featured', 'is_active', 'order')
+    list_filter = ('is_active', 'is_featured', 'product_type', 'is_dropshipped', 'allow_cod_morocco', 'category', 'supplier')
+    search_fields = ('title_en', 'title_fr', 'title_ar', 'sku', 'supplier_sku', 'description_en')
+    prepopulated_fields = {'slug': ('title_en',)}
+    readonly_fields = ('thumb_large', 'profit_margin_summary', 'created_at', 'updated_at')
+    ordering = ('order', '-is_featured', 'pk')
 
     fieldsets = (
-        (_('Item Settings'), {
-            'fields': ('emoji', 'is_active', 'order'),
+        (_('Product Identity & Category'), {
+            'fields': ('title_en', 'title_fr', 'title_ar', 'slug', ('category', 'product_type', 'emoji'), ('sku', 'is_featured', 'is_active', 'order')),
         }),
-        (_('Titles (Multilingual)'), {
-            'fields': ('title_en', 'title_fr', 'title_ar'),
+        (_('Pricing & Dropshipping Profit Economics'), {
+            'fields': (
+                ('price_usd', 'compare_at_price_usd', 'price_mad'),
+                ('supplier_cost_usd', 'shipping_cost_usd', 'profit_margin_summary'),
+                ('stock_quantity', 'rating', 'sales_count'),
+            ),
+            'description': _('Set selling prices (auto-converts USD to MAD/EUR unless Custom Price MAD is filled) and track dropship supplier unit cost.'),
         }),
-        (_('Descriptions (Multilingual)'), {
-            'fields': ('description_en', 'description_fr', 'description_ar'),
+        (_('Media & Product Images'), {
+            'fields': ('image', 'thumb_large', 'external_image_url', 'gallery_urls'),
         }),
-        (_('Badges (Multilingual)'), {
+        (_('Dropshipping Supplier & Fulfillment'), {
+            'fields': (
+                ('is_dropshipped', 'supplier', 'allow_cod_morocco'),
+                ('supplier_sku', 'supplier_product_url'),
+                ('shipping_from', 'estimated_delivery_ma', 'estimated_delivery_intl'),
+                'variants',
+            ),
+        }),
+        (_('Digital Product Delivery (If Digital Tool)'), {
+            'fields': ('digital_download_url', 'digital_file', 'license_type'),
+            'classes': ('collapse',),
+        }),
+        (_('Descriptions & Technical Specs (Multilingual)'), {
+            'fields': (
+                ('short_description_en', 'short_description_fr', 'short_description_ar'),
+                'description_en', 'description_fr', 'description_ar',
+                'specs_en', 'specs_fr', 'specs_ar',
+            ),
+        }),
+        (_('Promotional Badges (Multilingual)'), {
             'fields': ('badge_en', 'badge_fr', 'badge_ar'),
+            'classes': ('collapse',),
+        }),
+        (_('SEO Overrides'), {
+            'fields': ('noindex', 'seo_title_en', 'seo_title_fr', 'seo_title_ar',
+                       'seo_description_en', 'seo_description_fr', 'seo_description_ar', 'og_image'),
+            'classes': ('collapse',),
         }),
     )
+
+    @admin.display(description=_('Photo'))
+    def thumb_preview(self, obj):
+        url = obj.display_image_url
+        if url:
+            return format_html('<img src="{}" style="width:42px;height:32px;object-fit:cover;border-radius:4px;" />', url)
+        return obj.emoji
+
+    @admin.display(description=_('Image Preview'))
+    def thumb_large(self, obj):
+        url = obj.display_image_url if obj else ''
+        if url:
+            return format_html('<img src="{}" style="max-height:140px;border-radius:8px;border:1px solid rgba(56,189,248,0.35);" />', url)
+        return _('No image set')
+
+    @admin.display(description=_('Margin'))
+    def profit_badge(self, obj):
+        margin = obj.profit_margin_usd
+        pct = obj.profit_margin_percent
+        color = '#10b981' if margin > 0 else '#ef4444'
+        return format_html('<span style="color:{};font-weight:700;">+${} ({}%)</span>', color, margin, pct)
+
+    @admin.display(description=_('Net Profit Preview'))
+    def profit_margin_summary(self, obj):
+        if not obj or not obj.pk:
+            return _('Calculated after save')
+        return f"${obj.profit_margin_usd} USD net margin ({obj.profit_margin_percent}%)"
+
+
+class StoreOrderItemInline(admin.TabularInline):
+    model = StoreOrderItem
+    extra = 0
+    fields = ('product_title', 'selected_variant', 'quantity', 'unit_price', 'line_total', 'supplier_name', 'supplier_sku', 'supplier_link')
+    readonly_fields = ('supplier_link',)
+
+    @admin.display(description=_('Supplier Link'))
+    def supplier_link(self, obj):
+        if obj.supplier_product_url:
+            return format_html('<a href="{}" target="_blank" style="color:#38bdf8;font-weight:600;">Order from Supplier ↗</a>', obj.supplier_product_url)
+        return '—'
+
+
+class StorePaymentTransactionInline(admin.TabularInline):
+    model = StorePaymentTransaction
+    extra = 0
+    readonly_fields = ('gateway', 'gateway_transaction_id', 'amount', 'currency', 'status', 'created_at', 'raw_payload')
+    can_delete = False
+
+
+@admin.register(StoreOrder)
+class StoreOrderAdmin(admin.ModelAdmin):
+    save_on_top = True
+    list_display = ('order_number', 'customer_name', 'country', 'payment_method', 'payment_status', 'fulfillment_status', 'total_display', 'profit_display', 'created_at')
+    list_filter = ('payment_method', 'payment_status', 'fulfillment_status', 'currency', 'country', 'created_at')
+    list_editable = ('payment_status', 'fulfillment_status')
+    search_fields = ('order_number', 'customer_name', 'customer_email', 'customer_phone', 'tracking_number', 'gateway_reference')
+    readonly_fields = ('order_number', 'access_token', 'created_at', 'updated_at', 'paid_at', 'shipped_at')
+    date_hierarchy = 'created_at'
+    ordering = ('-created_at',)
+    inlines = [StoreOrderItemInline, StorePaymentTransactionInline]
+    actions = ['action_dispatch_suppliers', 'action_export_supplier_csv', 'action_mark_shipped']
+
+    fieldsets = (
+        (_('Order Overview'), {
+            'fields': (('order_number', 'payment_method', 'payment_status'), ('fulfillment_status', 'currency', 'gateway_reference')),
+        }),
+        (_('Customer & Shipping Address'), {
+            'fields': (('customer_name', 'customer_email', 'customer_phone'), ('country', 'country_name', 'city', 'postal_code'), 'address_line', 'shipping_notes'),
+        }),
+        (_('Totals & Dropshipping Profit'), {
+            'fields': (('subtotal', 'shipping_fee', 'total_amount'), ('total_usd', 'supplier_cost_usd', 'estimated_profit_usd')),
+        }),
+        (_('Dropship Tracking & Admin Notes'), {
+            'fields': (('supplier_order_ref', 'tracking_number', 'tracking_url'), 'admin_notes', ('access_token', 'paid_at', 'shipped_at', 'created_at')),
+        }),
+    )
+
+    @admin.display(description=_('Total'))
+    def total_display(self, obj):
+        return f"{obj.total_amount} {obj.currency}"
+
+    @admin.display(description=_('Net Profit'))
+    def profit_display(self, obj):
+        return format_html('<span style="color:#10b981;font-weight:700;">${}</span>', obj.estimated_profit_usd)
+
+    @admin.action(description=_('Dispatch selected orders to Dropship Suppliers'))
+    def action_dispatch_suppliers(self, request, queryset):
+        from core.dropshipping import dispatch_order_to_suppliers
+        count = 0
+        for order in queryset:
+            dispatch_order_to_suppliers(order)
+            count += 1
+        self.message_user(request, f"Processed dropshipping dispatch for {count} order(s).")
+
+    @admin.action(description=_('Export Supplier Fulfillment CSV (AliExpress / CJ / DSers)'))
+    def action_export_supplier_csv(self, request, queryset):
+        from core.dropshipping import export_supplier_orders_csv
+        csv_data = export_supplier_orders_csv(queryset)
+        resp = HttpResponse(csv_data, content_type='text/csv')
+        resp['Content-Disposition'] = 'attachment; filename=supplier_fulfillment_orders.csv'
+        return resp
+
+    @admin.action(description=_('Mark selected orders as Shipped'))
+    def action_mark_shipped(self, request, queryset):
+        from django.utils import timezone as tz
+        updated = queryset.update(fulfillment_status='shipped', shipped_at=tz.now())
+        self.message_user(request, f"{updated} order(s) marked as Shipped.")
+
+
+@admin.register(StorePaymentTransaction)
+class StorePaymentTransactionAdmin(admin.ModelAdmin):
+    list_display = ('order', 'gateway', 'gateway_transaction_id', 'amount', 'currency', 'status', 'created_at')
+    list_filter = ('gateway', 'status', 'currency', 'created_at')
+    search_fields = ('order__order_number', 'gateway_transaction_id', 'raw_payload')
+    readonly_fields = ('order', 'gateway', 'gateway_transaction_id', 'amount', 'currency', 'status', 'raw_payload', 'created_at')
+    ordering = ('-created_at',)
 
 @admin.register(BlogCategory)
 class BlogCategoryAdmin(admin.ModelAdmin):

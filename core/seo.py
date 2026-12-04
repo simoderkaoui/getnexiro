@@ -9,7 +9,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils.translation import activate
 from django.views.decorators.cache import cache_page
-from core.models import Service, Project, BlogPost, BlogCategory, CityServicePage, LegalPage, SiteConfig, Author
+from core.models import Service, Project, BlogPost, BlogCategory, CityServicePage, LegalPage, SiteConfig, Author, StoreItem
 
 
 def robots_txt(request):
@@ -31,6 +31,11 @@ Disallow: */confirm/
 Disallow: */unsubscribe/
 Disallow: */quote/success/
 Disallow: */booking/success/
+Disallow: */store/cart/
+Disallow: */store/checkout/
+Disallow: */store/order/
+Disallow: */store/payment/
+Disallow: */store/currency/
 
 Sitemap: {site_url}/sitemap.xml
 """
@@ -87,6 +92,7 @@ def sitemap_xml(request):
         ('core:about', '0.8', 'monthly'),
         ('core:blog', '0.8', 'daily'),
         ('core:packages', '0.8', 'monthly'),
+        ('core:store', '0.9', 'daily'),
         ('core:contact', '0.8', 'monthly'),
         ('core:client_dashboard_demo', '0.7', 'monthly'),
     ]
@@ -134,6 +140,12 @@ def sitemap_xml(request):
     ).distinct()
     for cat in active_cats:
         add_multilingual_page('core:blog_category_archive', kwargs={'slug': cat.slug}, priority='0.6', changefreq='weekly', lastmod=base_lastmod)
+
+    # 8. Active Indexable Store Products
+    for prod in StoreItem.objects.filter(is_active=True, noindex=False):
+        if prod.slug:
+            lm = prod.updated_at.strftime('%Y-%m-%d') if prod.updated_at else base_lastmod
+            add_multilingual_page('core:store_product', kwargs={'slug': prod.slug}, priority='0.8', changefreq='weekly', lastmod=lm)
 
     # Reset language to default
     activate('en')

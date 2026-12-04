@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080b10"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="270" r="220" fill="#22d3ee" opacity="0.08"/>
+  <circle cx="400" cy="270" r="140" fill="#0ea5e9" opacity="0.07"/>
+  <g stroke="#1e293b" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="450" x2="800" y2="450"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+  </g>
+  
+        <rect x="170" y="205" width="460" height="165" rx="14" fill="#0f172a" stroke="url(#grad)" stroke-width="3" stroke-dasharray="10 4"/>
+        <text x="220" y="255" fill="#22d3ee" font-family="monospace" font-size="16" font-weight="bold">git rebase -i HEAD~3</text>
+        <text x="220" y="290" fill="#94a3b8" font-family="monospace" font-size="15">docker compose up -d --build</text>
+        <text x="220" y="325" fill="#0ea5e9" font-family="monospace" font-size="15">:wq!  |  Ctrl+R  |  ⌘K</text>
+        
+  <text x="400" y="472" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="2">XXL CHEAT-SHEET MAT</text>
+  <text x="400" y="504" text-anchor="middle" fill="#0ea5e9" font-family="monospace" font-size="13" font-weight="600" letter-spacing="1.5">900×400MM · GIT · VIM · DOCKER</text>
+  <rect x="330" y="532" width="140" height="24" rx="12" fill="#22d3ee" fill-opacity="0.14" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="400" y="548" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">GETNEXIRO STORE</text>
+</svg>

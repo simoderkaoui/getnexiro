@@ -314,3 +314,18 @@
     right: 50%;
     transform: translateX(50%);
 }
+
+
+/* Store RTL Overrides */
+[dir="rtl"] .nav-cart-count {
+    right: auto;
+    left: -6px;
+}
+[dir="rtl"] .store-discount-badge {
+    left: auto;
+    right: 12px;
+}
+[dir="rtl"] .store-promo-badge {
+    right: auto;
+    left: 12px;
+}

@@ -2353,3 +2353,187 @@ class FiveFeaturesTests(TestCase):
 
 
 
+
+
+class StoreDropshipAndPaymentTests(TestCase):
+    """Comprehensive tests for Store catalog, dropshipping economics, cart, COD, CMI & PayPal."""
+
+    def setUp(self):
+        from core.management.commands.seed_store import seed_store_catalog
+        from core.models import SiteConfig
+        SiteConfig.objects.get_or_create(site_name='getNexiro')
+        seed_store_catalog()
+        self.gear = StoreItem.objects.get(slug='wireless-mechanical-keyboard-75')
+        self.digital = StoreItem.objects.get(slug='django5-saas-multilingual-starter-kit')
+
+    def test_store_catalog_and_filters_multilingual(self):
+        for lang in ('en', 'fr', 'ar'):
+            res = self.client.get(f'/{lang}/store/')
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, self.gear.get_absolute_url())
+
+        # Filter by category and search
+        res_cat = self.client.get('/en/store/?category=digital-tools')
+        self.assertEqual(res_cat.status_code, 200)
+        self.assertContains(res_cat, 'Django 5 SaaS Boilerplate')
+        self.assertNotContains(res_cat, self.gear.title_en)
+
+        res_search = self.client.get('/en/store/?q=ESP32')
+        self.assertContains(res_search, 'ESP32-S3')
+
+    def test_product_detail_and_currency_switch(self):
+        res = self.client.get(self.gear.get_absolute_url())
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, self.gear.title_en)
+        self.assertContains(res, 'application/ld+json')
+
+        res_curr = self.client.post('/en/store/currency/', {'currency': 'MAD', 'next': '/en/store/'})
+        self.assertEqual(res_curr.status_code, 302)
+        res_mad = self.client.get('/en/store/')
+        self.assertContains(res_mad, 'MAD')
+
+    def test_cart_add_update_and_ajax(self):
+        res_ajax = self.client.post(
+            '/en/store/cart/add/',
+            {'product_id': self.gear.pk, 'qty': 2, 'variant': 'Tactile Brown Switch'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res_ajax.status_code, 200)
+        data = res_ajax.json()
+        self.assertTrue(data['ok'])
+        self.assertEqual(data['cart_count'], 2)
+
+        cart = self.client.session['store_cart']
+        key = next(iter(cart.keys()))
+        self.client.post('/en/store/cart/update/', {'key': key, 'qty': 3})
+        self.assertEqual(self.client.session['store_cart'][key]['qty'], 3)
+
+        self.client.post('/en/store/cart/update/', {'key': key, 'action': 'remove'})
+        self.assertEqual(len(self.client.session['store_cart']), 0)
+
+    def test_morocco_cod_checkout_and_dropship_profit(self):
+        from core.models import StoreOrder
+        from django.core import mail
+        mail.outbox = []
+
+        self.client.post('/en/store/cart/add/', {'product_id': self.gear.pk, 'qty': 1})
+        res = self.client.post('/en/store/checkout/', {
+            'customer_name': 'Youssef Bennani',
+            'customer_email': 'youssef@tangier.ma',
+            'customer_phone': '+212600112233',
+            'country': 'MA',
+            'city': 'Tangier',
+            'address_line': '15 Avenue Mohammed VI',
+            'postal_code': '90000',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(res.status_code, 302)
+        order = StoreOrder.objects.get(customer_email='youssef@tangier.ma')
+        self.assertEqual(order.currency, 'MAD')
+        self.assertEqual(order.payment_status, 'cod_pending')
+        self.assertEqual(order.fulfillment_status, 'awaiting_supplier')
+        self.assertGreater(order.estimated_profit_usd, 0)
+        self.assertEqual(len(mail.outbox), 2)
+
+        # International country should reject COD
+        self.client.post('/en/store/cart/add/', {'product_id': self.gear.pk, 'qty': 1})
+        res_bad = self.client.post('/en/store/checkout/', {
+            'customer_name': 'Jean Dupont',
+            'customer_email': 'jean@paris.fr',
+            'customer_phone': '+33612345678',
+            'country': 'FR',
+            'city': 'Paris',
+            'address_line': '10 Rue de Rivoli',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(res_bad.status_code, 200)
+        self.assertContains(res_bad, 'Morocco only')
+
+    def test_cmi_hash_verification_and_callback(self):
+        from core.models import StoreOrder
+        from core.payments import compute_cmi_hash, verify_cmi_callback
+        from django.test import override_settings
+
+        order = StoreOrder.objects.create(
+            customer_name='Salma Idrissi',
+            customer_email='salma@casa.ma',
+            customer_phone='+212611223344',
+            country='MA',
+            city='Casablanca',
+            address_line='Anfa Boulevard',
+            currency='MAD',
+            payment_method='cmi',
+            subtotal=self.gear.effective_price_mad,
+            total_amount=self.gear.effective_price_mad,
+            total_usd=self.gear.price_usd,
+        )
+        order.items.create(
+            product=self.gear,
+            product_title=self.gear.title_en,
+            product_sku=self.gear.sku,
+            product_type=self.gear.product_type,
+            quantity=1,
+            unit_price=self.gear.effective_price_mad,
+            line_total=self.gear.effective_price_mad,
+        )
+
+        with override_settings(CMI_CLIENT_ID='700000123', CMI_STORE_KEY='TestSecretStoreKey'):
+            payload = {
+                'oid': order.order_number,
+                'ProcReturnCode': '00',
+                'Response': 'Approved',
+                'TransId': 'CMI-TXN-9988',
+                'amount': f'{order.total_amount:.2f}',
+            }
+            payload['HASH'] = compute_cmi_hash(payload, 'TestSecretStoreKey')
+            ok_sig, ok_app = verify_cmi_callback(payload)
+            self.assertTrue(ok_sig)
+            self.assertTrue(ok_app)
+
+            # Tampered hash must be rejected
+            bad = dict(payload, HASH='FORGED_HASH')
+            bad_sig, bad_app = verify_cmi_callback(bad)
+            self.assertFalse(bad_sig)
+            self.assertFalse(bad_app)
+
+            cb = self.client.post('/en/store/payment/cmi/callback/', payload)
+            self.assertEqual(cb.status_code, 200)
+            self.assertEqual(cb.content.decode(), 'ACTION=POSTAUTH')
+            order.refresh_from_db()
+            self.assertEqual(order.payment_status, 'paid')
+
+    def test_paypal_sandbox_digital_checkout_and_tracking(self):
+        from core.models import StoreOrder
+        self.client.post('/en/store/cart/add/', {'product_id': self.digital.pk, 'qty': 1})
+        res = self.client.post('/en/store/checkout/', {
+            'customer_name': 'Alex Rivera',
+            'customer_email': 'alex@saas.io',
+            'customer_phone': '+14155550199',
+            'country': 'US',
+            'payment_method': 'paypal',
+        })
+        self.assertEqual(res.status_code, 302)
+        order = StoreOrder.objects.get(customer_email='alex@saas.io')
+        self.assertEqual(order.currency, 'USD')
+        self.assertEqual(order.payment_status, 'pending')
+
+        # Complete simulated PayPal test payment
+        res_done = self.client.post(f'/en/store/payment/paypal/sandbox/{order.order_number}/', {'outcome': 'approve'})
+        self.assertEqual(res_done.status_code, 302)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'paid')
+        self.assertEqual(order.fulfillment_status, 'delivered')
+
+        # Tracker requires matching order_number + email
+        bad_track = self.client.post('/en/store/track/', {'order_number': order.order_number, 'email': 'wrong@evil.com'})
+        self.assertEqual(bad_track.status_code, 200)
+        self.assertContains(bad_track, 'No matching order')
+
+        good_track = self.client.post('/en/store/track/', {'order_number': order.order_number, 'email': 'alex@saas.io'})
+        self.assertEqual(good_track.status_code, 302)
+
+    def test_store_in_sitemap(self):
+        res = self.client.get('/sitemap.xml')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, '/en/store/')
+        self.assertContains(res, self.gear.get_absolute_url())

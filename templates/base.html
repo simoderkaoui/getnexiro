@@ -70,9 +70,9 @@
             transform: translateX(50%);
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.5">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.6">
     {% if LANGUAGE_BIDI %}
-    <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.4">
+    <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.5">
     {% endif %}
 
     {# ── JSON-LD Structured Data (Organization + LocalBusiness) ── #}
@@ -112,8 +112,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <a href="{% url 'core:about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">{% trans "About" %}</a>
                     <a href="{% url 'core:services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' %}active{% endif %}">{% trans "Services" %}</a>
                     <a href="{% url 'core:projects' %}" class="nav-link {% if request.resolver_match.url_name == 'projects' %}active{% endif %}">{% trans "Projects" %}</a>
+                    <a href="{% url 'core:store' %}" class="nav-link {% if 'store' in request.resolver_match.url_name|default:'' %}active{% endif %}">{% trans "Store" %}</a>
                     <a href="{% url 'core:blog' %}" class="nav-link {% if request.resolver_match.url_name == 'blog' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">{% trans "Blog" %}</a>
                     <div class="mobile-nav-actions">
+                        <a href="{% url 'core:store_cart' %}" class="btn btn-outline btn-sm btn-full">
+                            <span>🛒 {% trans "Store Cart" %} ({{ store_cart_count }})</span>
+                        </a>
                         <button type="button" class="btn btn-outline btn-sm btn-full mobile-spotlight-trigger" id="mobileSpotlightTrigger">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             <span>{% trans "Search & Quick Jump (⌘K)" %}</span>
@@ -133,6 +137,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <span class="spotlight-btn-label">{% trans "Explore" %}</span>
                         <kbd class="spotlight-kbd">⌘K</kbd>
                     </button>
+
+                    {# ── STORE CART QUICK LINK ── #}
+                    <a href="{% url 'core:store_cart' %}" class="nav-cart-btn" aria-label="{% trans 'Shopping Cart' %}" title="{% trans 'Store Cart' %}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <span class="nav-cart-count" id="navCartCount" {% if store_cart_count == 0 %}style="display:none;"{% endif %}>{{ store_cart_count }}</span>
+                    </a>
 
                     {# ── FLAG-BASED LANGUAGE SWITCHER ── #}
                     <div class="flag-switcher" role="navigation" aria-label="{% trans 'Language Switcher' %}">
@@ -236,6 +246,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <li><a href="{% url 'core:about' %}">{% trans "About Us" %}</a></li>
                         <li><a href="{% url 'core:services' %}">{% trans "Services" %}</a></li>
                         <li><a href="{% url 'core:projects' %}">{% trans "Selected Works" %}</a></li>
+                        <li><a href="{% url 'core:store' %}">{% trans "Dev Store" %}</a></li>
+                        <li><a href="{% url 'core:store_track' %}">{% trans "Track Store Order" %}</a></li>
                         <li><a href="{% url 'core:blog' %}">{% trans "Blog" %}</a></li>
                         <li><a href="{% url 'core:client_dashboard_demo' %}">{% trans "Client Dashboard Demo" %}</a></li>
                         <li><a href="{% url 'core:contact' %}">{% trans "Contact" %}</a></li>
@@ -389,6 +401,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <!-- Category: Actions & Tools -->
                     <div class="spotlight-group" data-group="actions">
                         <div class="spotlight-group-title">{% trans "⚡ Actions & Interactive Tools" %}</div>
+                        <a href="{% url 'core:store' %}" class="spotlight-item" data-keywords="store shop buy keyboard hub esp32 hoodie hardware gear tools dropshipping">
+                            <span class="spotlight-item-icon">🛒</span>
+                            <div class="spotlight-item-text">
+                                <span class="spotlight-item-title">{% trans "getNexiro Dev & Gear Store" %}</span>
+                                <span class="spotlight-item-desc">{% trans "Mechanical keyboards, USB-C hubs, ESP32 kits, merch & SaaS kits" %}</span>
+                            </div>
+                            <span class="spotlight-item-badge">{% trans "Store" %}</span>
+                        </a>
                         <a href="{% url 'core:quote_wizard' %}" class="spotlight-item" data-keywords="quote price estimate cost calculate wizard devis tarif">
                             <span class="spotlight-item-icon">⚡</span>
                             <div class="spotlight-item-text">

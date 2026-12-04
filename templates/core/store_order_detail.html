@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block seo %}
+{% render_seo title=page_seo_title description="Order status, dropship fulfillment tracking, and digital downloads." noindex=True %}
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 7.5rem;">
+    <div class="container" style="max-width: 920px;">
+        <div class="glass-card store-order-card">
+            <div class="store-order-head">
+                <div>
+                    <div class="badge-tag">📦 {{ order.order_number }}</div>
+                    <h1 style="margin-top: 0.75rem;">
+                        {% if order.payment_status == 'paid' %}
+                            ✅ {% trans "Order Confirmed & Paid" %}
+                        {% elif order.payment_status == 'cod_pending' %}
+                            💵 {% trans "COD Order Confirmed (Pay on Delivery)" %}
+                        {% elif order.payment_status == 'failed' %}
+                            ⚠️ {% trans "Payment Incomplete" %}
+                        {% else %}
+                            ⏳ {% trans "Awaiting Payment Completion" %}
+                        {% endif %}
+                    </h1>
+                    <p class="text-dim">{{ order.created_at|date:"Y-m-d H:i" }} · {{ order.get_payment_method_display }}</p>
+                </div>
+                <div class="store-order-total-pill">
+                    <small class="text-dim">{% trans "Total" %}</small>
+                    <strong>{{ order.total_amount }} {{ order.currency }}</strong>
+                </div>
+            </div>
+
+            {% if order.payment_status == 'pending' or order.payment_status == 'failed' %}
+            <div class="store-retry-box">
+                <p>{% trans "This order has not been paid yet. Complete payment below to trigger fulfillment:" %}</p>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem;">
+                    <a href="{% url 'core:store_cmi_start' order.order_number %}" class="btn btn-primary btn-sm">🇲🇦 {% trans "Pay with CMI (MAD)" %}</a>
+                    <a href="{% url 'core:store_paypal_start' order.order_number %}" class="btn btn-outline btn-sm">🌍 {% trans "Pay with PayPal (USD/EUR)" %}</a>
+                </div>
+            </div>
+            {% endif %}
+
+            {# ── Dropshipping Fulfillment Progress ── #}
+            <div class="store-order-status-grid">
+                <div class="status-cell">
+                    <span class="text-dim">{% trans "Payment Status" %}</span>
+                    <strong>{{ order.get_payment_status_display }}</strong>
+                </div>
+                <div class="status-cell">
+                    <span class="text-dim">{% trans "Fulfillment Stage" %}</span>
+                    <strong>{{ order.get_fulfillment_status_display }}</strong>
+                </div>
+                <div class="status-cell">
+                    <span class="text-dim">{% trans "Carrier Tracking" %}</span>
+                    {% if order.tracking_number %}
+                        {% if order.tracking_url %}
+                        <a href="{{ order.tracking_url }}" target="_blank" rel="noopener" class="text-cyan"><strong>{{ order.tracking_number }} ↗</strong></a>
+                        {% else %}
+                        <strong>{{ order.tracking_number }}</strong>
+                        {% endif %}
+                    {% else %}
+                    <span class="text-dim">{% trans "Assigned upon supplier dispatch" %}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ── Line Items & Digital Downloads ── #}
+            <h2 style="margin-top: 2rem; margin-bottom: 1rem;">{% trans "Order Items" %}</h2>
+            <div class="store-order-items-list">
+                {% for item in items %}
+                <div class="store-order-item-row">
+                    <div>
+                        <strong>{{ item.quantity }}× {{ item.product_title }}</strong>
+                        {% if item.selected_variant %}<span class="text-dim">({{ item.selected_variant }})</span>{% endif %}
+                        <div class="text-dim" style="font-size: 0.84rem;">
+                            SKU: {{ item.product_sku }} · {{ item.supplier_name }}
+                        </div>
+
+                        {% if item.product_type == 'digital_tool' and order.payment_status == 'paid' and item.product %}
+                        <div style="margin-top: 0.6rem;">
+                            {% if item.product.digital_file %}
+                            <a href="{{ item.product.digital_file.url }}" class="btn btn-primary btn-sm" download>⬇ {% trans "Download Package" %}</a>
+                            {% elif item.product.digital_download_url %}
+                            <a href="{{ item.product.digital_download_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⚡ {% trans "Access Digital Toolkit" %} ↗</a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <strong>{{ item.line_total }} {{ order.currency }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if order.has_physical_items %}
+            <div class="store-shipping-summary">
+                <h3>{% trans "Shipping Destination" %}</h3>
+                <p>{{ order.customer_name }} · {{ order.customer_phone }}</p>
+                <p class="text-dim">{{ order.address_line }}, {{ order.city }} {{ order.postal_code }}, {{ order.country_name }}</p>
+            </div>
+            {% endif %}
+
+            <div style="margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="{% url 'core:store' %}" class="btn btn-primary">{% trans "Back to Store" %}</a>
+                <a href="{% url 'core:contact' %}" class="btn btn-outline">{% trans "Need Help? Contact Support" %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

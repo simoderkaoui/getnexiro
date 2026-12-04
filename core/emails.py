@@ -508,3 +508,92 @@ def send_newsletter_subscription_emails(subscriber, request=None, async_send=Fal
         t.start()
 
 
+
+
+def send_store_order_emails(order, request=None):
+    """
+    Send transactional order confirmation to the buyer (including instant digital downloads)
+    and dropshipping fulfillment alert (with supplier links & net margin) to the admin.
+    """
+    config = SiteConfig.load()
+    admin_recipient = config.email or 'contact@getnexiro.com'
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'getNexiro <contact@getnexiro.com>')
+    site_url = getattr(settings, 'SITE_URL', 'https://getnexiro.com').rstrip('/')
+    if request:
+        try:
+            site_url = request.build_absolute_uri('/').rstrip('/')
+        except Exception:
+            pass
+
+    lang = (getattr(order, 'language', '') or get_language() or 'en').lower()
+    if lang.startswith('fr'):
+        lang = 'fr'
+    elif lang.startswith('ar'):
+        lang = 'ar'
+    else:
+        lang = 'en'
+
+    items = list(order.items.select_related('product').all())
+    order_url = f"{site_url}/{lang}/store/order/{order.order_number}/?token={order.access_token}"
+    admin_url = f"{site_url}/admin/core/storeorder/{order.pk}/change/"
+
+    if lang == 'fr':
+        cust_subject = f"Confirmation de commande {order.order_number} — getNexiro Store"
+    elif lang == 'ar':
+        cust_subject = f"تأكيد الطلب {order.order_number} — متجر getNexiro"
+    else:
+        cust_subject = f"Order Confirmation {order.order_number} — getNexiro Store"
+
+    admin_subject = (
+        f"[Store Order {order.order_number}] {order.total_amount} {order.currency} "
+        f"({order.get_payment_method_display()}) — {order.customer_name}"
+    )
+
+    ctx = {
+        'order': order,
+        'items': items,
+        'order_url': order_url,
+        'admin_url': admin_url,
+        'site_url': site_url,
+        'config': config,
+        'lang': lang,
+    }
+
+    connection = None
+    try:
+        connection = mail.get_connection(fail_silently=False)
+        connection.open()
+
+        cust_txt = render_to_string('emails/store_order_customer.txt', ctx)
+        cust_html = render_to_string('emails/store_order_customer.html', ctx)
+        cust_msg = EmailMultiAlternatives(
+            subject=cust_subject,
+            body=cust_txt,
+            from_email=from_email,
+            to=[order.customer_email],
+            reply_to=[admin_recipient],
+            connection=connection,
+        )
+        cust_msg.attach_alternative(cust_html, 'text/html')
+        cust_msg.send(fail_silently=True)
+
+        admin_txt = render_to_string('emails/store_order_admin.txt', ctx)
+        admin_html = render_to_string('emails/store_order_admin.html', ctx)
+        admin_msg = EmailMultiAlternatives(
+            subject=admin_subject,
+            body=admin_txt,
+            from_email=from_email,
+            to=[admin_recipient],
+            reply_to=[order.customer_email],
+            connection=connection,
+        )
+        admin_msg.attach_alternative(admin_html, 'text/html')
+        admin_msg.send(fail_silently=True)
+    except Exception as exc:
+        logger.warning("Failed sending store order emails for %s: %s", order.order_number, exc)
+    finally:
+        if connection:
+            try:
+                connection.close()
+            except Exception:
+                pass

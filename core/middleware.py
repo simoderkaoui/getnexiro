@@ -286,19 +286,19 @@ class SecurityHeadersMiddleware:
         )
 
         # Content-Security-Policy — allow only trusted origins
-        # Relaxed enough for GTM, Google Fonts, YouTube embeds, and inline styles
+        # Relaxed enough for GTM, Google Fonts, YouTube embeds, PayPal, CMI, and inline styles
         if not request.path.startswith('/admin/'):
             response['Content-Security-Policy'] = (
                 "default-src 'self'; "
-                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com; "
+                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://www.paypal.com https://www.sandbox.paypal.com; "
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 "font-src 'self' https://fonts.gstatic.com; "
                 "img-src 'self' data: https: blob:; "
-                "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com; "
-                "frame-src 'self' https://www.google.com https://www.youtube.com https://www.googletagmanager.com; "
+                "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.paypal.com https://www.sandbox.paypal.com; "
+                "frame-src 'self' https://www.google.com https://www.youtube.com https://www.googletagmanager.com https://www.paypal.com https://www.sandbox.paypal.com https://payment.cmi.co.ma https://testpayment.cmi.co.ma; "
                 "object-src 'none'; "
                 "base-uri 'self'; "
-                "form-action 'self'"
+                "form-action 'self' https://payment.cmi.co.ma https://testpayment.cmi.co.ma https://www.paypal.com https://www.sandbox.paypal.com"
             )
 
         return response

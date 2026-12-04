@@ -20,6 +20,7 @@ PAGE_CANONICAL_KEYS = {
     'packages': 'packages',
     'booking': 'booking',
     'checklist': 'checklist',
+    'store': 'store',
 }
 
 CANONICAL_TARGET_SLUGS = {
@@ -27,19 +28,19 @@ CANONICAL_TARGET_SLUGS = {
         'about': 'about', 'services': 'services', 'projects': 'projects',
         'blog': 'blog', 'contact': 'contact', 'privacy-policy': 'privacy-policy',
         'terms-of-service': 'terms-of-service', 'quote': 'quote',
-        'packages': 'packages', 'booking': 'booking', 'checklist': 'checklist',
+        'packages': 'packages', 'booking': 'booking', 'checklist': 'checklist', 'store': 'store',
     },
     'fr': {
         'about': 'about', 'services': 'services', 'projects': 'projects',
         'blog': 'blog', 'contact': 'contact', 'privacy-policy': 'privacy-policy',
         'terms-of-service': 'terms-of-service', 'quote': 'quote',
-        'packages': 'packages', 'booking': 'booking', 'checklist': 'checklist',
+        'packages': 'packages', 'booking': 'booking', 'checklist': 'checklist', 'store': 'store',
     },
     'ar': {
         'about': 'about', 'services': 'services', 'projects': 'projects',
         'blog': 'blog', 'contact': 'contact', 'privacy-policy': 'privacy-policy',
         'terms-of-service': 'terms-of-service', 'quote': 'quote',
-        'packages': 'packages', 'booking': 'booking', 'checklist': 'checklist',
+        'packages': 'packages', 'booking': 'booking', 'checklist': 'checklist', 'store': 'store',
     },
 }
 
@@ -450,3 +451,35 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
 
     rendered_html = render_to_string('core/includes/seo_meta.html', seo_data, request=request)
     return mark_safe(rendered_html)
+
+
+
+@register.simple_tag
+def store_item_price(item, currency='USD'):
+    """Format a StoreItem selling price in MAD, USD, or EUR."""
+    from core.payments import format_price
+    amount = item.get_price_for_currency(currency)
+    return format_price(amount, currency)
+
+
+@register.simple_tag
+def store_item_compare_price(item, currency='USD'):
+    """Format optional compare-at price in MAD, USD, or EUR."""
+    from core.payments import format_price
+    curr = (currency or 'USD').upper()
+    if curr == 'MAD':
+        amt = item.compare_at_price_mad
+    elif curr == 'EUR':
+        amt = item.compare_at_price_eur
+    else:
+        amt = item.compare_at_price_usd
+    if not amt:
+        return ''
+    return format_price(amt, curr)
+
+
+@register.simple_tag
+def format_currency(amount, currency='USD'):
+    """Format a numeric amount in the selected store currency."""
+    from core.payments import format_price
+    return format_price(amount, currency)

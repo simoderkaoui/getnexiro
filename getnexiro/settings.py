@@ -293,3 +293,33 @@ LOGGING = {
         },
     },
 }
+
+# ──────────────────────────────────────────────
+# Store, Dropshipping & Payment Gateways
+# ──────────────────────────────────────────────
+STORE_USD_TO_MAD = float(os.environ.get('STORE_USD_TO_MAD', '10.00'))
+STORE_USD_TO_EUR = float(os.environ.get('STORE_USD_TO_EUR', '0.92'))
+STORE_FREE_SHIPPING_THRESHOLD_USD = float(os.environ.get('STORE_FREE_SHIPPING_THRESHOLD_USD', '50.00'))
+STORE_SHIPPING_FEE_MA_USD = float(os.environ.get('STORE_SHIPPING_FEE_MA_USD', '3.50'))      # ~35 MAD
+STORE_SHIPPING_FEE_INTL_USD = float(os.environ.get('STORE_SHIPPING_FEE_INTL_USD', '8.00'))  # $8 flat intl shipping
+
+# Moroccan Gateway: CMI (Centre Monétique Interbancaire)
+CMI_CLIENT_ID = os.environ.get('CMI_CLIENT_ID', '')
+CMI_STORE_KEY = os.environ.get('CMI_STORE_KEY', '')
+CMI_SANDBOX = os.environ.get('CMI_SANDBOX', 'True').lower() in ('true', '1', 't')
+CMI_GATEWAY_URL = os.environ.get(
+    'CMI_GATEWAY_URL',
+    'https://testpayment.cmi.co.ma/fim/est3Dgate' if CMI_SANDBOX else 'https://payment.cmi.co.ma/fim/est3Dgate'
+)
+
+# International Gateway: PayPal REST Orders v2
+PAYPAL_MODE = os.environ.get('PAYPAL_MODE', 'sandbox').lower()  # 'sandbox' or 'live'
+PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', '')
+PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', '')
+PAYPAL_API_BASE = (
+    'https://api-m.paypal.com' if PAYPAL_MODE == 'live' else 'https://api-m.sandbox.paypal.com'
+)
+
+# Dropshipping Supplier API Keys (optional — manual 1-click links & CSV always work)
+CJ_API_KEY = os.environ.get('CJ_API_KEY', '')
+PRINTFUL_API_KEY = os.environ.get('PRINTFUL_API_KEY', '')

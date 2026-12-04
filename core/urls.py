@@ -8,6 +8,7 @@ URL path segments are translated for SEO (e.g. /fr/services/ vs /ar/خدمات/)
 from django.urls import path, include
 from django.views.generic import RedirectView
 from . import views
+from . import store_views
 
 app_name = 'core'
 
@@ -51,7 +52,26 @@ urlpatterns = [
     path('packages/', views.packages, name='packages'),
     path('booking/', views.booking, name='booking'),
     path('checklist/', views.lead_magnet, name='lead_magnet'),
-    path('store/', views.store_view, name='store'),
+    path('store/', include([
+        path('', store_views.store_catalog, name='store'),
+        path('currency/', store_views.store_set_currency, name='store_currency'),
+        path('cart/', store_views.store_cart, name='store_cart'),
+        path('cart/add/', store_views.store_cart_add, name='store_cart_add'),
+        path('cart/update/', store_views.store_cart_update, name='store_cart_update'),
+        path('checkout/', store_views.store_checkout, name='store_checkout'),
+        path('track/', store_views.store_order_track, name='store_track'),
+        path('order/<str:order_number>/', store_views.store_order_detail, name='store_order_detail'),
+        path('payment/cmi/start/<str:order_number>/', store_views.store_cmi_start, name='store_cmi_start'),
+        path('payment/cmi/sandbox/<str:order_number>/', store_views.store_cmi_sandbox_complete, name='store_cmi_sandbox'),
+        path('payment/cmi/callback/', store_views.store_cmi_callback, name='store_cmi_callback'),
+        path('payment/cmi/ok/', store_views.store_cmi_ok, name='store_cmi_ok'),
+        path('payment/cmi/fail/', store_views.store_cmi_fail, name='store_cmi_fail'),
+        path('payment/paypal/start/<str:order_number>/', store_views.store_paypal_start, name='store_paypal_start'),
+        path('payment/paypal/sandbox/<str:order_number>/', store_views.store_paypal_sandbox_complete, name='store_paypal_sandbox'),
+        path('payment/paypal/return/', store_views.store_paypal_return, name='store_paypal_return'),
+        path('payment/paypal/cancel/', store_views.store_paypal_cancel, name='store_paypal_cancel'),
+        path('product/<slug:slug>/', store_views.store_product_detail, name='store_product'),
+    ])),
     path('unsubscribe/', views.unsubscribe, name='unsubscribe'),
     path('confirm/<str:token>/', views.confirm_subscription, name='confirm_subscription'),
 

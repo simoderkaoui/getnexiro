@@ -4703,3 +4703,544 @@ msgstr "المصدر والحملة"
 
 msgid "Timestamps"
 msgstr "الطوابع الزمنية"
+
+msgid "Dev Store"
+msgstr "متجر المطورين"
+
+msgid "Store Cart"
+msgstr "سلة المتجر"
+
+msgid "Shopping Cart"
+msgstr "سلة التسوق"
+
+msgid "Track Store Order"
+msgstr "تتبع طلب المتجر"
+
+msgid "Track Order"
+msgstr "تتبع الطلب"
+
+msgid "getNexiro Dev & Gear Store"
+msgstr "متجر getNexiro لأدوات ومعدات المطورين"
+
+msgid "Mechanical keyboards, USB-C hubs, ESP32 kits, merch & SaaS kits"
+msgstr "لوحات مفاتيح ميكانيكية، موزعات USB-C، أطقم ESP32 وقوالب SaaS"
+
+msgid "getNexiro Dev Store & Dropship Hub"
+msgstr "متجر getNexiro والدروبشيبينغ التقني"
+
+msgid "Developer Gear,"
+msgstr "معدات المطورين،"
+
+msgid "Tools & Merch"
+msgstr "الأدوات والمنتجات"
+
+msgid ""
+"Curated mechanical keyboards, USB-C hubs, ESP32 IoT kits, dev apparel & SaaS"
+" boilerplates — shipped across Morocco & worldwide."
+msgstr ""
+"لوحات مفاتيح ميكانيكية وموزعات USB-C وأطقم ESP32 وملابس المطورين وقوالب SaaS"
+" — شحن لجميع أنحاء المغرب والعالم."
+
+msgid "CMI Cards & Cash on Delivery (Morocco)"
+msgstr "بطاقات CMI والدفع عند الاستلام (المغرب)"
+
+msgid "PayPal International Checkout"
+msgstr "الدفع الدولي عبر PayPal"
+
+msgid "Tracked Dropshipping & Instant Digital Vault"
+msgstr "دروبشيبينغ متتبع وتسليم رقمي فوري"
+
+msgid "Search keyboards, USB-C hubs, ESP32, Django kits..."
+msgstr "ابحث عن لوحات المفاتيح، موزعات USB-C، ESP32، قوالب Django..."
+
+msgid "Search store products"
+msgstr "ابحث في منتجات المتجر"
+
+msgid "Sort products"
+msgstr "ترتيب المنتجات"
+
+msgid "Best Selling"
+msgstr "الأكثر مبيعاً"
+
+msgid "Price: Low to High"
+msgstr "السعر: من الأقل للأعلى"
+
+msgid "Price: High to Low"
+msgstr "السعر: من الأعلى للأقل"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Currency"
+msgstr "العملة"
+
+msgid "Cart"
+msgstr "السلة"
+
+msgid "Product Categories"
+msgstr "فئات المنتجات"
+
+msgid "All Products"
+msgstr "جميع المنتجات"
+
+msgid "All Types"
+msgstr "كل الأنواع"
+
+msgid "Instant Download"
+msgstr "تحميل فوري"
+
+msgid "COD OK"
+msgstr "الدفع عند الاستلام"
+
+msgid "Add"
+msgstr "أضف"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "No products matched your filter"
+msgstr "لا توجد منتجات تطابق بحثك"
+
+msgid "Try clearing your search or switching category."
+msgstr "جرّب مسح البحث أو تغيير الفئة."
+
+msgid "Show All Products"
+msgstr "عرض كل المنتجات"
+
+msgid "sold"
+msgstr "مبيع"
+
+msgid "Select Option / Variant"
+msgstr "اختر الخيار / النوع"
+
+msgid "Quantity"
+msgstr "الكمية"
+
+msgid "Add to Cart"
+msgstr "أضف إلى السلة"
+
+msgid "Buy Now"
+msgstr "اشترِ الآن"
+
+msgid "Instant Digital Delivery:"
+msgstr "تسليم رقمي فوري:"
+
+msgid ""
+"Download link emailed & unlocked immediately after CMI or PayPal payment."
+msgstr ""
+"يُرسل رابط التحميل عبر البريد الإلكتروني ويُفتح فوراً بعد الدفع عبر CMI أو "
+"PayPal."
+
+msgid "License:"
+msgstr "الترخيص:"
+
+msgid "Morocco Delivery:"
+msgstr "التوصيل داخل المغرب:"
+
+msgid "Cash on Delivery & CMI Card Accepted"
+msgstr "الدفع عند الاستلام وبطاقة CMI مقبولان"
+
+msgid "CMI Card / PayPal Prepay"
+msgstr "دفع مسبق ببطاقة CMI أو PayPal"
+
+msgid "International Delivery:"
+msgstr "الشحن الدولي:"
+
+msgid "PayPal Accepted Worldwide"
+msgstr "PayPal مقبول عالمياً"
+
+msgid "Fulfilled From:"
+msgstr "يُشحن من:"
+
+msgid "Technical Specifications"
+msgstr "المواصفات التقنية"
+
+msgid "More Developer Gear & Tools"
+msgstr "المزيد من معدات وأدوات المطورين"
+
+msgid "Your Shopping"
+msgstr "سلة"
+
+msgid "Your Cart"
+msgstr "التسوق الخاصة بك"
+
+msgid "Continue Shopping"
+msgstr "متابعة التسوق"
+
+msgid "Option:"
+msgstr "الخيار:"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Remove item"
+msgstr "إزالة المنتج"
+
+msgid "Order Summary"
+msgstr "ملخص الطلب"
+
+msgid "Subtotal"
+msgstr "المجموع الفرعي"
+
+msgid "Estimated Shipping"
+msgstr "الشحن التقديري"
+
+msgid "Free worldwide dropship delivery on orders over"
+msgstr "شحن مجاني للطلبات فوق"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Proceed to Checkout"
+msgstr "إتمام الطلب"
+
+msgid "Your cart is currently empty"
+msgstr "سلة التسوق فارغة حالياً"
+
+msgid ""
+"Explore mechanical keyboards, USB-C hubs, ESP32 kits, dev merch, and SaaS "
+"boilerplates."
+msgstr ""
+"استكشف لوحات المفاتيح الميكانيكية وموزعات USB-C وأطقم ESP32 وقوالب SaaS."
+
+msgid "Browse Store"
+msgstr "تصفح المتجر"
+
+msgid "Secure"
+msgstr "دفع"
+
+msgid "Checkout"
+msgstr "آمن"
+
+msgid "Back to Cart"
+msgstr "العودة إلى السلة"
+
+msgid "Please check the following:"
+msgstr "يرجى مراجعة ما يلي:"
+
+msgid "Contact & Shipping Details"
+msgstr "بيانات الاتصال والشحن"
+
+msgid "Phone / WhatsApp"
+msgstr "الهاتف / واتساب"
+
+msgid "Country / Destination"
+msgstr "الدولة / الوجهة"
+
+msgid "Tangier, Casablanca, Paris..."
+msgstr "طنجة، الدار البيضاء، الرباط..."
+
+msgid "Postal Code"
+msgstr "الرمز البريدي"
+
+msgid "Street Address / Apartment"
+msgstr "العنوان الكامل"
+
+msgid "Delivery Notes (Optional)"
+msgstr "ملاحظات التوصيل (اختياري)"
+
+msgid ""
+"Digital-only order: no physical shipping address needed. Your download link "
+"will unlock immediately after payment."
+msgstr ""
+"طلب رقمي فقط: لا حاجة لعنوان شحن. سيُفتح رابط التحميل فوراً بعد الدفع."
+
+msgid "Payment Method (Morocco & International)"
+msgstr "طريقة الدفع (المغرب والعالم)"
+
+msgid "CMI Morocco (Moroccan Bank Card / Visa / Mastercard)"
+msgstr "CMI المغرب (البطاقة البنكية المغربية / Visa / Mastercard)"
+
+msgid "Pay securely in MAD via Centre Monétique Interbancaire 3D-Secure."
+msgstr "ادفع بأمان بالدرهم المغربي عبر بوابة CMI 3D-Secure."
+
+msgid "Sandbox Test Mode Ready"
+msgstr "وضع الاختبار التجريبي جاهز"
+
+msgid "Cash on Delivery (Morocco Only — Paiement à la livraison)"
+msgstr "الدفع عند الاستلام (المغرب فقط)"
+
+msgid "Unavailable for digital-only downloads."
+msgstr "غير متاح للمنتجات الرقمية فقط."
+
+msgid "Pay cash directly to the courier upon delivery anywhere in Morocco."
+msgstr "ادفع نقداً مباشرة عند الاستلام في جميع مدن المغرب."
+
+msgid "PayPal International (PayPal Balance or Global Card)"
+msgstr "PayPal الدولي (رصيد PayPal أو بطاقة دولية)"
+
+msgid "Recommended for Europe, US, Middle East & international buyers."
+msgstr "موصى به لأوروبا وأمريكا والشرق الأوسط والعملاء الدوليين."
+
+msgid "Place Order & Continue to Payment"
+msgstr "تأكيد الطلب والمتابعة للدفع"
+
+msgid "Shipping"
+msgstr "الشحن"
+
+msgid "Estimated Total"
+msgstr "الإجمالي التقديري"
+
+msgid ""
+"CMI & COD orders settle in MAD; PayPal settles in USD/EUR automatically."
+msgstr ""
+"تُدفع طلبات CMI والدفع عند الاستلام بالدرهم المغربي؛ ويدعم PayPal الدولار "
+"واليورو تلقائياً."
+
+msgid "CMI 3D-Secure Card Payment"
+msgstr "الدفع ببطاقة CMI الآمنة"
+
+msgid "Order"
+msgstr "الطلب"
+
+msgid "Redirecting you securely to CMI (Centre Monétique Interbancaire)..."
+msgstr "جاري تحويلك بأمان إلى بوابة CMI المغربية..."
+
+msgid "Continue to CMI Gateway"
+msgstr "المتابعة إلى بوابة CMI"
+
+msgid "CMI Sandbox Simulator Mode"
+msgstr "محاكي اختبار CMI التجريبي"
+
+msgid ""
+"Live CMI merchant credentials (CMI_CLIENT_ID & CMI_STORE_KEY) are not set in"
+" .env yet. You can simulate a 3D-Secure card test below:"
+msgstr ""
+"بيانات التاجر الحية لـ CMI غير مفعلة بعد في ملف .env. يمكنك تجربة محاكاة "
+"الدفع أدناه:"
+
+msgid "Amount in MAD:"
+msgstr "المبلغ بالدرهم:"
+
+msgid "Simulate Approved CMI Card"
+msgstr "محاكاة قبول بطاقة CMI"
+
+msgid "Simulate Declined"
+msgstr "محاكاة رفض البطاقة"
+
+msgid "PayPal Sandbox Simulator Mode"
+msgstr "محاكي اختبار PayPal التجريبي"
+
+msgid ""
+"Live PayPal API credentials (PAYPAL_CLIENT_ID & PAYPAL_CLIENT_SECRET) are "
+"not set in .env yet. Simulate the PayPal Orders v2 flow below:"
+msgstr ""
+"مفاتيح PayPal الحية غير مفعلة بعد في .env. يمكنك تجربة المحاكاة أدناه:"
+
+msgid "Approve & Capture PayPal Test"
+msgstr "موافقة وتأكيد اختبار PayPal"
+
+msgid "Cancel Payment"
+msgstr "إلغاء الدفع"
+
+msgid "Order Confirmed & Paid"
+msgstr "تم تأكيد الطلب والدفع بنجاح"
+
+msgid "COD Order Confirmed (Pay on Delivery)"
+msgstr "تم تأكيد الطلب (الدفع عند الاستلام)"
+
+msgid "Payment Incomplete"
+msgstr "الدفع غير مكتمل"
+
+msgid "Awaiting Payment Completion"
+msgstr "في انتظار إتمام الدفع"
+
+msgid ""
+"This order has not been paid yet. Complete payment below to trigger "
+"fulfillment:"
+msgstr "لم يتم دفع هذا الطلب بعد. أكمل الدفع أدناه لتجهيز الشحن:"
+
+msgid "Pay with CMI (MAD)"
+msgstr "الدفع عبر CMI (درهم)"
+
+msgid "Pay with PayPal (USD/EUR)"
+msgstr "الدفع عبر PayPal (دولار/يورو)"
+
+msgid "Payment Status"
+msgstr "حالة الدفع"
+
+msgid "Fulfillment Stage"
+msgstr "مرحلة التجهيز والشحن"
+
+msgid "Carrier Tracking"
+msgstr "رقم التتبع"
+
+msgid "Assigned upon supplier dispatch"
+msgstr "يُضاف فور الشحن من المورد"
+
+msgid "Order Items"
+msgstr "تفاصيل المنتجات"
+
+msgid "Download Package"
+msgstr "تحميل الحزمة"
+
+msgid "Access Digital Toolkit"
+msgstr "فتح الأداة الرقمية"
+
+msgid "Shipping Destination"
+msgstr "عنوان الشحن"
+
+msgid "Back to Store"
+msgstr "العودة إلى المتجر"
+
+msgid "Need Help? Contact Support"
+msgstr "هل تحتاج مساعدة؟ تواصل معنا"
+
+msgid "Order Lookup"
+msgstr "البحث عن طلب"
+
+msgid "Track Your Store Order"
+msgstr "تتبع طلبك في المتجر"
+
+msgid ""
+"Enter your Order Number (e.g. NX-20261204-A1B2) and checkout email to view "
+"carrier tracking or instant digital downloads."
+msgstr "أدخل رقم الطلب والبريد الإلكتروني لعرض حالة الشحن أو التحميل الرقمي."
+
+msgid "Order Number"
+msgstr "رقم الطلب"
+
+msgid "Find Order"
+msgstr "بحث عن الطلب"
+
+msgid "Track Your Order"
+msgstr "تتبع طلبك"
+
+msgid "FREE"
+msgstr "مجاني"
+
+msgid "Developer Hardware, Tools & Merch Store"
+msgstr "متجر أجهزة وأدوات ومستلزمات المطورين"
+
+msgid ""
+"Shop curated developer keyboards, USB-C hubs, ESP32 kits, dev merch, and "
+"Django SaaS toolkits. Cash on Delivery & CMI Cards in Morocco, plus PayPal "
+"worldwide."
+msgstr ""
+"تسوّق لوحات المفاتيح الميكانيكية وموزعات USB-C وأطقم ESP32 وقوالب Django مع "
+"الدفع عند الاستلام وCMI بالمغرب وPayPal عالمياً."
+
+msgid "Your cart is empty. Pick a developer tool or gear item first!"
+msgstr "سلة التسوق فارغة. أضف منتجاً أولاً!"
+
+msgid "Please enter your full name."
+msgstr "يرجى إدخال اسمك الكامل."
+
+msgid "Please enter a valid email address for order & tracking updates."
+msgstr "يرجى إدخال بريد إلكتروني صحيح لتتبع الطلب."
+
+msgid "Please enter your phone or WhatsApp number for delivery coordination."
+msgstr "يرجى إدخال رقم الهاتف أو الواتساب لتنسيق التوصيل."
+
+msgid "Please provide your delivery city."
+msgstr "يرجى تحديد مدينة التوصيل."
+
+msgid "Please provide your street delivery address."
+msgstr "يرجى إدخال عنوان التوصيل."
+
+msgid "Please choose a valid payment method."
+msgstr "يرجى اختيار وسيلة دفع صحيحة."
+
+msgid ""
+"Cash on Delivery is available in Morocco only. Please choose PayPal for "
+"international orders."
+msgstr "الدفع عند الاستلام متاح في المغرب فقط. اختر PayPal للطلبات الدولية."
+
+msgid ""
+"Cash on Delivery is not available for digital-only or print-on-demand items "
+"in your cart. Please pay via CMI or PayPal."
+msgstr ""
+"الدفع عند الاستلام غير متاح للمنتجات الرقمية فقط أو الطباعة عند الطلب. ادفع "
+"عبر CMI أو PayPal."
+
+msgid "Checkout — CMI Morocco, COD & PayPal"
+msgstr "إتمام الطلب — CMI المغرب، الدفع عند الاستلام وPayPal"
+
+msgid "CMI test payment approved! Order confirmed."
+msgstr "تمت الموافقة على الدفع التجريبي عبر CMI وتأكيد الطلب."
+
+msgid "CMI test payment was declined. You can retry payment below."
+msgstr "تم رفض عملية اختبار CMI."
+
+msgid "Payment completed via CMI! Thank you for your order."
+msgstr "تم الدفع بنجاح عبر CMI! شكراً لطلبك."
+
+msgid ""
+"CMI card payment was not completed. Please try again or pick another method."
+msgstr "لم يكتمل الدفع ببطاقة CMI. حاول مرة أخرى."
+
+msgid "Could not reach PayPal API. Please verify credentials or try again."
+msgstr "تعذر الاتصال بخدمة PayPal."
+
+msgid "PayPal test payment captured! Order confirmed."
+msgstr "تم تأكيد الدفع التجريبي عبر PayPal وتفعيل الطلب."
+
+msgid "PayPal checkout was cancelled."
+msgstr "تم إلغاء عملية الدفع عبر PayPal."
+
+msgid "PayPal payment verified & captured! Thank you for your order."
+msgstr "تم التحقق من دفع PayPal بنجاح! شكراً لطلبك."
+
+msgid "PayPal payment status is pending verification."
+msgstr "حالة دفع PayPal قيد التحقق."
+
+msgid ""
+"Unable to finalize PayPal capture automatically. Please contact support with"
+" your order number."
+msgstr "تعذر إتمام خصم PayPal تلقائياً. يرجى التواصل مع الدعم."
+
+msgid "PayPal payment was cancelled. You can retry anytime below."
+msgstr "تم إلغاء الدفع عبر PayPal."
+
+msgid "Please enter your order number and email below to view your order."
+msgstr "يرجى إدخال رقم الطلب والبريد الإلكتروني أدناه."
+
+msgid ""
+"No matching order found. Please verify both your Order Number and Email "
+"Address."
+msgstr "لم يتم العثور على طلب مطابق. تحقق من الرقم والبريد."
+
+msgid "Dev Gear & Store Products"
+msgstr "أجهزة وأدوات المتجر"
+
+msgid "Added \"%(title)s\" to your cart."
+msgstr "تمت إضافة \"%(title)s\" إلى السلة."
+
+msgid "Added %(title)s to cart."
+msgstr "تمت إضافة %(title)s إلى السلة."
+
+msgid "Store Category"
+msgstr "فئة المتجر"
+
+msgid "Store Categories"
+msgstr "فئات المتجر"
+
+msgid "Dropship Supplier"
+msgstr "مورد الدروبشيبينغ"
+
+msgid "Dropship Suppliers"
+msgstr "موردو الدروبشيبينغ"
+
+msgid "Store Product"
+msgstr "منتج المتجر"
+
+msgid "Store Products"
+msgstr "منتجات المتجر"
+
+msgid "Store Order"
+msgstr "طلب المتجر"
+
+msgid "Store Orders"
+msgstr "طلبات المتجر"
+
+msgid "Order Line Item"
+msgstr "بند الطلب"
+
+msgid "Order Line Items"
+msgstr "بنود الطلب"
+
+msgid "Payment Transaction"
+msgstr "معاملة دفع"
+
+msgid "Payment Transactions"
+msgstr "معاملات الدفع"

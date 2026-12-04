@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:24px;margin:0;">
+<div style="max-width:600px;margin:0 auto;background:#111827;border:1px solid #1e293b;border-radius:12px;padding:28px;">
+  <h2 style="color:#38bdf8;margin-top:0;">getNexiro Store — {{ order.order_number }}</h2>
+  <p style="color:#cbd5e1;">
+    {% if lang == 'fr' %}Bonjour <strong>{{ order.customer_name }}</strong>, merci pour votre commande !
+    {% elif lang == 'ar' %}مرحباً <strong>{{ order.customer_name }}</strong>، شكراً لطلبك من متجر getNexiro!
+    {% else %}Hi <strong>{{ order.customer_name }}</strong>, thank you for your order!{% endif %}
+  </p>
+  <p style="color:#94a3b8;font-size:14px;">
+    <strong>Method:</strong> {{ order.get_payment_method_display }}<br>
+    <strong>Status:</strong> {{ order.get_payment_status_display }}<br>
+    <strong>Total:</strong> {{ order.total_amount }} {{ order.currency }}
+  </p>
+  <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+    {% for item in items %}
+    <tr style="border-bottom:1px solid #1e293b;">
+      <td style="padding:8px 0;color:#f8fafc;">{{ item.quantity }}× {{ item.product_title }}{% if item.selected_variant %} <small style="color:#94a3b8;">({{ item.selected_variant }})</small>{% endif %}</td>
+      <td style="padding:8px 0;text-align:right;color:#38bdf8;">{{ item.line_total }} {{ order.currency }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:24px;">
+    <a href="{{ order_url }}" style="display:inline-block;background:#0ea5e9;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;">
+      {% if lang == 'fr' %}Suivre ma commande{% elif lang == 'ar' %}تتبع الطلب والتحميل{% else %}View Order & Tracking{% endif %}
+    </a>
+  </p>
+</div>
+</body>
+</html>

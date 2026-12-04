@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block seo %}
+{% render_seo title=page_seo_title description="Review your getNexiro Store cart and proceed to CMI Morocco, Cash on Delivery, or PayPal checkout." noindex=True %}
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 7.5rem;">
+    <div class="container">
+        <div class="store-cart-header">
+            <h1 class="page-title">{% trans "Your Shopping" %} <span class="text-gradient">{% trans "Cart" %}</span></h1>
+            <a href="{% url 'core:store' %}" class="btn btn-outline btn-sm">← {% trans "Continue Shopping" %}</a>
+        </div>
+
+        {% if cart.lines %}
+        <div class="store-two-col">
+            <div class="glass-card store-cart-items">
+                {% for line in cart.lines %}
+                <div class="store-cart-row">
+                    <a href="{{ line.product.get_absolute_url }}" class="store-cart-thumb">
+                        {% if line.product.display_image_url %}
+                        <img src="{{ line.product.display_image_url }}" alt="{{ line.product.title }}">
+                        {% else %}
+                        <span>{{ line.product.emoji }}</span>
+                        {% endif %}
+                    </a>
+                    <div class="store-cart-info">
+                        <h3><a href="{{ line.product.get_absolute_url }}">{{ line.product.title }}</a></h3>
+                        {% if line.variant %}<p class="text-dim">{% trans "Option:" %} {{ line.variant }}</p>{% endif %}
+                        <p class="store-cart-unit">{{ line.unit_price_display }}</p>
+                    </div>
+                    <div class="store-cart-controls">
+                        <form method="post" action="{% url 'core:store_cart_update' %}" class="store-qty-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="key" value="{{ line.key }}">
+                            <input type="number" name="qty" value="{{ line.qty }}" min="1" max="50" class="form-input store-qty-sm">
+                            <button type="submit" class="btn btn-outline btn-sm">{% trans "Update" %}</button>
+                        </form>
+                        <form method="post" action="{% url 'core:store_cart_update' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="key" value="{{ line.key }}">
+                            <input type="hidden" name="action" value="remove">
+                            <button type="submit" class="btn btn-outline btn-sm store-remove-btn" aria-label="{% trans 'Remove item' %}">✕</button>
+                        </form>
+                    </div>
+                    <div class="store-cart-line-total">{{ line.line_total_display }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <aside class="glass-card store-summary-box">
+                <h2>{% trans "Order Summary" %}</h2>
+                <div class="summary-line">
+                    <span>{% trans "Subtotal" %} ({{ cart.total_qty }})</span>
+                    <strong>{{ cart.subtotal_display }}</strong>
+                </div>
+                <div class="summary-line">
+                    <span>{% trans "Estimated Shipping" %}</span>
+                    <strong>{{ cart.shipping_display }}</strong>
+                </div>
+                <p class="text-dim" style="font-size: 0.82rem; margin: 0.5rem 0 1rem;">
+                    🚚 {% trans "Free worldwide dropship delivery on orders over" %} {{ cart.free_threshold_display }}.
+                </p>
+                <div class="summary-total">
+                    <span>{% trans "Total" %}</span>
+                    <strong>{{ cart.total_display }}</strong>
+                </div>
+
+                <a href="{% url 'core:store_checkout' %}" class="btn btn-primary btn-lg btn-full btn-glow" style="margin-top: 1.25rem;">
+                    {% trans "Proceed to Checkout" %} →
+                </a>
+
+                <div class="store-payment-badges">
+                    <span>🇲🇦 CMI Card</span>
+                    <span>💵 COD Morocco</span>
+                    <span>🅿️ PayPal</span>
+                </div>
+            </aside>
+        </div>
+        {% else %}
+        <div class="glass-card text-center" style="padding: 3.5rem 1.5rem;">
+            <p style="font-size: 3rem; margin-bottom: 1rem;">🛒</p>
+            <h2>{% trans "Your cart is currently empty" %}</h2>
+            <p class="text-dim" style="margin: 0.75rem 0 1.75rem;">{% trans "Explore mechanical keyboards, USB-C hubs, ESP32 kits, dev merch, and SaaS boilerplates." %}</p>
+            <a href="{% url 'core:store' %}" class="btn btn-primary btn-lg">{% trans "Browse Store" %}</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

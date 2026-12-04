@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:24px;">
+<div style="max-width:640px;margin:0 auto;background:#111827;border:1px solid #1e293b;border-radius:12px;padding:24px;">
+  <h2 style="color:#10b981;margin-top:0;">New Dropship Order: {{ order.order_number }}</h2>
+  <p><strong>Customer:</strong> {{ order.customer_name }} ({{ order.customer_email }}, {{ order.customer_phone }})</p>
+  <p><strong>Ship To:</strong> {{ order.address_line }}, {{ order.city }} {{ order.postal_code }} ({{ order.country_name }})</p>
+  <p><strong>Payment:</strong> {{ order.get_payment_method_display }} — <strong>{{ order.get_payment_status_display }}</strong></p>
+  <p><strong>Revenue:</strong> {{ order.total_amount }} {{ order.currency }} (${{ order.total_usd }}) | <strong>Supplier Cost:</strong> ${{ order.supplier_cost_usd }} | <strong style="color:#10b981;">Est. Net Profit: ${{ order.estimated_profit_usd }}</strong></p>
+  <ul>
+  {% for item in items %}
+    <li style="margin-bottom:8px;">
+      <strong>{{ item.quantity }}× {{ item.product_title }}</strong> ({{ item.selected_variant|default:"Standard" }})<br>
+      Supplier: {{ item.supplier_name }} · SKU: {{ item.supplier_sku|default:item.product_sku }}
+      {% if item.supplier_product_url %} · <a href="{{ item.supplier_product_url }}" style="color:#38bdf8;">Order from Supplier ↗</a>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  <p><a href="{{ admin_url }}" style="display:inline-block;background:#0ea5e9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">Manage Order in Admin</a></p>
+</div>
+</body>
+</html>

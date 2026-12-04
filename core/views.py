@@ -1024,12 +1024,9 @@ def blog_tag_archive(request, tag):
 
 
 def store_view(request):
-    """The getNexiro Store (Coming Soon)."""
-    ctx = _get_common_context()
-    ctx['page_seo_title'] = f"{_('Store — Coming Soon')} | getNexiro"
-    ctx['page_seo_description'] = _("The getNexiro Store is coming soon with premium developer templates and tools.")
-    ctx['noindex'] = True
-    return render(request, 'core/store.html', ctx)
+    """Redirect legacy store_view helper to live Store catalog."""
+    from core.store_views import store_catalog
+    return store_catalog(request)
 
 
 def unsubscribe(request):
@@ -1273,6 +1270,33 @@ def search_api(request):
             'items': matched_cities
         })
         total += len(matched_cities)
+
+    # 6. Store Products
+    from core.models import StoreItem
+    store_q = Q(title_en__icontains=query) | Q(title_fr__icontains=query) | Q(title_ar__icontains=query) | \
+              Q(description_en__icontains=query) | Q(sku__icontains=query)
+    store_qs = StoreItem.objects.filter(is_active=True).filter(store_q).only(
+        'id', 'slug', 'emoji', 'title_en', 'title_fr', 'title_ar', 'price_usd',
+        'short_description_en', 'short_description_fr', 'short_description_ar',
+        'description_en', 'description_fr', 'description_ar'
+    )[:5]
+
+    matched_store = []
+    for sp in store_qs:
+        matched_store.append({
+            'title': f"{sp.title} (${sp.price_usd})",
+            'desc': sp.short_description[:110],
+            'url': sp.get_absolute_url(),
+            'icon': sp.emoji or '🛒',
+            'badge': _('Store'),
+        })
+    if matched_store:
+        groups.append({
+            'type': 'store',
+            'title': _('Dev Gear & Store Products'),
+            'items': matched_store
+        })
+        total += len(matched_store)
 
     return JsonResponse({
         'query': query,

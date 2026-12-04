@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080b10"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="270" r="220" fill="#10b981" opacity="0.08"/>
+  <circle cx="400" cy="270" r="140" fill="#0ea5e9" opacity="0.07"/>
+  <g stroke="#1e293b" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="450" x2="800" y2="450"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+  </g>
+  
+        <rect x="210" y="195" width="380" height="185" rx="14" fill="#0f172a" stroke="url(#grad)" stroke-width="2.5"/>
+        <circle cx="236" cy="218" r="5" fill="#ef4444"/><circle cx="254" cy="218" r="5" fill="#f59e0b"/><circle cx="272" cy="218" r="5" fill="#10b981"/>
+        <text x="240" y="262" fill="#0ea5e9" font-family="monospace" font-size="17">class SaaSPlatform(Tenant):</text>
+        <text x="260" y="292" fill="#e2e8f0" font-family="monospace" font-size="15">gateways = ['CMI', 'PayPal']</text>
+        <text x="260" y="322" fill="#10b981" font-family="monospace" font-size="15">locales = ['EN', 'FR', 'AR']</text>
+        <text x="260" y="352" fill="#10b981" font-family="monospace" font-size="15">status = 'PRODUCTION_READY'</text>
+        
+  <text x="400" y="472" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="2">DJANGO 5 SAAS KIT</text>
+  <text x="400" y="504" text-anchor="middle" fill="#0ea5e9" font-family="monospace" font-size="13" font-weight="600" letter-spacing="1.5">MULTILINGUAL · CMI + PAYPAL</text>
+  <rect x="330" y="532" width="140" height="24" rx="12" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.4"/>
+  <text x="400" y="548" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">GETNEXIRO STORE</text>
+</svg>

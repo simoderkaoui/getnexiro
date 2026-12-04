@@ -8,7 +8,11 @@ All models provide:
   - Admin dashboard support with language grouping
 """
 
+from decimal import Decimal
+import json
+import secrets
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, get_language
 from django.utils.text import slugify
 from django.urls import reverse
@@ -1103,43 +1107,483 @@ class BlogPost(models.Model):
         return self.title_en or f"Post #{self.pk}"
 
 
-# ── 13. Store Items (Hidden — Coming Later) ────────────────────
+# ── 13. Store, Dropshipping & E-Commerce ───────────────────────
 
-class StoreItem(models.Model):
-    """Upcoming products/templates displayed on the Store page."""
+class StoreCategory(models.Model):
+    """Product categories for the getNexiro Dev Store (Hardware, POD Merch, Digital Tools, etc.)."""
 
-    emoji = models.CharField(_('Emoji / Icon'), max_length=20, default='🚀')
-    title_en = models.CharField(_('Title (EN)'), max_length=120)
-    title_fr = models.CharField(_('Title (FR)'), max_length=120, blank=True, default='')
-    title_ar = models.CharField(_('Title (AR)'), max_length=120, blank=True, default='')
+    icon = models.CharField(_('Emoji / Icon'), max_length=20, default='🛠️')
+    name_en = models.CharField(_('Name (EN)'), max_length=120)
+    name_fr = models.CharField(_('Name (FR)'), max_length=120, blank=True, default='')
+    name_ar = models.CharField(_('Name (AR)'), max_length=120, blank=True, default='')
+    slug = models.SlugField(_('Slug'), max_length=120, unique=True)
 
-    description_en = models.TextField(_('Description (EN)'))
+    description_en = models.TextField(_('Description (EN)'), blank=True, default='')
     description_fr = models.TextField(_('Description (FR)'), blank=True, default='')
     description_ar = models.TextField(_('Description (AR)'), blank=True, default='')
-
-    badge_en = models.CharField(_('Badge (EN)'), max_length=50, blank=True, default='COMING SOON')
-    badge_fr = models.CharField(_('Badge (FR)'), max_length=50, blank=True, default='BIENTÔT DISPONIBLE')
-    badge_ar = models.CharField(_('Badge (AR)'), max_length=50, blank=True, default='قريباً')
 
     order = models.PositiveIntegerField(_('Display Order'), default=0)
     is_active = models.BooleanField(_('Active'), default=True)
 
     @property
+    def name(self): return get_localized(self, 'name')
+
+    @property
+    def description(self): return get_localized(self, 'description')
+
+    def save(self, *args, **kwargs):
+        if not self.slug and self.name_en:
+            self.slug = slugify(self.name_en)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = _('Store Category')
+        verbose_name_plural = _('Store Categories')
+        ordering = ['order', 'name_en']
+
+    def __str__(self):
+        return f"{self.icon} {self.name_en}"
+
+
+class DropshipSupplier(models.Model):
+    """Dropshipping supplier / fulfillment partner (CJ Dropshipping, AliExpress, Printful, Digital Vault, etc.)."""
+
+    PLATFORM_CHOICES = [
+        ('cjdropshipping', _('CJ Dropshipping (Global + Morocco)')),
+        ('aliexpress', _('AliExpress Choice / DSers')),
+        ('printful', _('Printful (Print-on-Demand Merch)')),
+        ('printify', _('Printify (Print-on-Demand Merch)')),
+        ('digital', _('getNexiro Digital Vault (Instant Delivery)')),
+        ('custom', _('Custom / Local Morocco Supplier')),
+    ]
+
+    name = models.CharField(_('Supplier Name'), max_length=120)
+    platform = models.CharField(_('Platform'), max_length=30, choices=PLATFORM_CHOICES, default='cjdropshipping')
+    website_url = models.URLField(_('Supplier Website'), blank=True, default='')
+    api_endpoint = models.URLField(_('API Base URL'), blank=True, default='')
+    api_key_env_var = models.CharField(
+        _('API Key Env Var Name'), max_length=80, blank=True, default='',
+        help_text=_('Name of the environment variable holding the API key (e.g. CJ_API_KEY or PRINTFUL_API_KEY). Never store secrets directly in DB.'),
+    )
+    default_shipping_days_min = models.PositiveIntegerField(_('Min Shipping Days'), default=5)
+    default_shipping_days_max = models.PositiveIntegerField(_('Max Shipping Days'), default=14)
+    supports_morocco = models.BooleanField(_('Ships to Morocco'), default=True)
+    supports_international = models.BooleanField(_('Ships Internationally'), default=True)
+    notes = models.TextField(_('Fulfillment Notes'), blank=True, default='')
+    is_active = models.BooleanField(_('Active'), default=True)
+    created_at = models.DateTimeField(_('Created At'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Dropship Supplier')
+        verbose_name_plural = _('Dropship Suppliers')
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ({self.get_platform_display()})"
+
+
+class StoreItem(SEOMixin):
+    """Products sold in the getNexiro Store (Dropshipped Dev Gear, POD Merch, Hardware Kits, Digital Tools)."""
+
+    PRODUCT_TYPE_CHOICES = [
+        ('physical_gear', _('Physical Dev Gear (Dropshipped)')),
+        ('hardware_kit', _('Hardware & IoT Kit (Dropshipped)')),
+        ('pod_merch', _('Print-on-Demand Dev Merch')),
+        ('digital_tool', _('Digital Dev Tool / Template (Instant Download)')),
+    ]
+
+    # Core Display & Localization (backward compatible with legacy StoreItem fields)
+    emoji = models.CharField(_('Emoji / Icon'), max_length=20, default='🚀')
+    title_en = models.CharField(_('Title (EN)'), max_length=160)
+    title_fr = models.CharField(_('Title (FR)'), max_length=160, blank=True, default='')
+    title_ar = models.CharField(_('Title (AR)'), max_length=160, blank=True, default='')
+
+    slug = models.SlugField(_('URL Slug'), max_length=180, unique=True, null=True, blank=True)
+    category = models.ForeignKey(
+        StoreCategory, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='items', verbose_name=_('Category'),
+    )
+    product_type = models.CharField(
+        _('Product Type'), max_length=30, choices=PRODUCT_TYPE_CHOICES, default='physical_gear',
+    )
+    sku = models.CharField(_('Store SKU'), max_length=64, blank=True, default='')
+
+    short_description_en = models.CharField(_('Short Summary (EN)'), max_length=260, blank=True, default='')
+    short_description_fr = models.CharField(_('Short Summary (FR)'), max_length=260, blank=True, default='')
+    short_description_ar = models.CharField(_('Short Summary (AR)'), max_length=260, blank=True, default='')
+
+    description_en = models.TextField(_('Description (EN)'))
+    description_fr = models.TextField(_('Description (FR)'), blank=True, default='')
+    description_ar = models.TextField(_('Description (AR)'), blank=True, default='')
+
+    specs_en = models.TextField(_('Key Specs / Features (EN)'), blank=True, default='',
+        help_text=_('One spec or bullet per line.'))
+    specs_fr = models.TextField(_('Key Specs / Features (FR)'), blank=True, default='')
+    specs_ar = models.TextField(_('Key Specs / Features (AR)'), blank=True, default='')
+
+    badge_en = models.CharField(_('Badge (EN)'), max_length=50, blank=True, default='')
+    badge_fr = models.CharField(_('Badge (FR)'), max_length=50, blank=True, default='')
+    badge_ar = models.CharField(_('Badge (AR)'), max_length=50, blank=True, default='')
+
+    # Media
+    image = models.ImageField(_('Primary Product Photo'), upload_to='store/', blank=True, null=True)
+    external_image_url = models.URLField(
+        _('External / Dropship Image URL'), max_length=500, blank=True, default='',
+        help_text=_('Direct HTTPS product photo URL (from supplier CDN / Unsplash) used if no local image is uploaded.'),
+    )
+    gallery_urls = models.TextField(
+        _('Extra Gallery Image URLs'), blank=True, default='',
+        help_text=_('Optional extra product image URLs, one per line.'),
+    )
+
+    # Multi-Currency Pricing & Dropshipping Economics
+    price_usd = models.DecimalField(_('Selling Price (USD)'), max_digits=10, decimal_places=2, default=Decimal('29.00'))
+    compare_at_price_usd = models.DecimalField(
+        _('Compare-at Price (USD)'), max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text=_('Optional original price before discount.'),
+    )
+    price_mad = models.DecimalField(
+        _('Custom Price (MAD)'), max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text=_('Optional custom price in Moroccan Dirhams. Leave blank to auto-convert from USD.'),
+    )
+    supplier_cost_usd = models.DecimalField(
+        _('Supplier Wholesale Cost (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'),
+        help_text=_('Cost paid to dropshipping supplier per unit (internal margin tracking).'),
+    )
+    shipping_cost_usd = models.DecimalField(
+        _('Supplier Shipping Cost (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'),
+    )
+
+    # Dropshipping Source & Fulfillment
+    is_dropshipped = models.BooleanField(_('Fulfilled via Dropshipping'), default=True)
+    supplier = models.ForeignKey(
+        DropshipSupplier, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='products', verbose_name=_('Dropship Supplier'),
+    )
+    supplier_sku = models.CharField(_('Supplier SKU / Product ID'), max_length=120, blank=True, default='')
+    supplier_product_url = models.URLField(
+        _('Supplier Product Link'), max_length=600, blank=True, default='',
+        help_text=_('Direct link to AliExpress / CJ Dropshipping / Printful listing for 1-click ordering.'),
+    )
+    shipping_from = models.CharField(_('Ships From'), max_length=120, blank=True, default='Global Warehouse (CN / EU / US)')
+    estimated_delivery_ma = models.CharField(_('Delivery Estimate (Morocco)'), max_length=80, blank=True, default='5–12 business days')
+    estimated_delivery_intl = models.CharField(_('Delivery Estimate (International)'), max_length=80, blank=True, default='7–15 business days')
+    allow_cod_morocco = models.BooleanField(_('Allow Cash on Delivery (Morocco)'), default=True)
+    variants = models.CharField(
+        _('Product Variants'), max_length=300, blank=True, default='',
+        help_text=_('Comma-separated options (e.g. "Tactile Brown, Linear Red" or "M, L, XL").'),
+    )
+
+    # Digital Product Fulfillment
+    digital_download_url = models.URLField(_('Digital Download / Repo URL'), max_length=500, blank=True, default='')
+    digital_file = models.FileField(_('Digital Package File (ZIP)'), upload_to='store/digital/', blank=True, null=True)
+    license_type = models.CharField(_('License Type'), max_length=120, blank=True, default='Commercial Single-Team License')
+
+    # Merchandising & Status
+    stock_quantity = models.PositiveIntegerField(_('Available Stock'), default=100)
+    is_featured = models.BooleanField(_('Featured Product'), default=False)
+    rating = models.DecimalField(_('Rating'), max_digits=3, decimal_places=2, default=Decimal('4.90'))
+    sales_count = models.PositiveIntegerField(_('Units Sold'), default=0)
+    order = models.PositiveIntegerField(_('Display Order'), default=0)
+    is_active = models.BooleanField(_('Active'), default=True)
+    created_at = models.DateTimeField(_('Created At'), auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(_('Updated At'), auto_now=True, null=True)
+
+    @property
     def title(self): return get_localized(self, 'title')
+
+    @property
+    def short_description(self):
+        val = get_localized(self, 'short_description')
+        if val:
+            return val
+        desc = self.description or ''
+        return (desc[:137] + '...') if len(desc) > 140 else desc
 
     @property
     def description(self): return get_localized(self, 'description')
 
     @property
+    def specs(self): return get_localized(self, 'specs')
+
+    @property
+    def specs_list(self):
+        raw = self.specs or ''
+        return [line.strip() for line in raw.splitlines() if line.strip()]
+
+    @property
     def badge(self): return get_localized(self, 'badge')
 
+    @property
+    def is_digital(self):
+        return self.product_type == 'digital_tool'
+
+    @property
+    def display_image_url(self):
+        if self.image:
+            try:
+                return self.image.url
+            except Exception:
+                pass
+        return self.external_image_url or ''
+
+    @property
+    def gallery_list(self):
+        urls = []
+        primary = self.display_image_url
+        if primary:
+            urls.append(primary)
+        if self.gallery_urls:
+            for line in self.gallery_urls.splitlines():
+                u = line.strip()
+                if u and u not in urls:
+                    urls.append(u)
+        return urls
+
+    @property
+    def variants_list(self):
+        if not self.variants:
+            return []
+        return [v.strip() for v in self.variants.split(',') if v.strip()]
+
+    @property
+    def effective_price_mad(self):
+        if self.price_mad is not None:
+            return self.price_mad.quantize(Decimal('0.01'))
+        # Default USD -> MAD agency store conversion (~10.00 MAD per USD)
+        return (self.price_usd * Decimal('10.00')).quantize(Decimal('0.01'))
+
+    @property
+    def effective_price_eur(self):
+        return (self.price_usd * Decimal('0.92')).quantize(Decimal('0.01'))
+
+    @property
+    def compare_at_price_mad(self):
+        if not self.compare_at_price_usd:
+            return None
+        return (self.compare_at_price_usd * Decimal('10.00')).quantize(Decimal('0.01'))
+
+    @property
+    def compare_at_price_eur(self):
+        if not self.compare_at_price_usd:
+            return None
+        return (self.compare_at_price_usd * Decimal('0.92')).quantize(Decimal('0.01'))
+
+    @property
+    def discount_percent(self):
+        if self.compare_at_price_usd and self.compare_at_price_usd > self.price_usd and self.compare_at_price_usd > 0:
+            return int(round(((self.compare_at_price_usd - self.price_usd) / self.compare_at_price_usd) * 100))
+        return 0
+
+    @property
+    def profit_margin_usd(self):
+        return (self.price_usd - self.supplier_cost_usd - self.shipping_cost_usd).quantize(Decimal('0.01'))
+
+    @property
+    def profit_margin_percent(self):
+        if not self.price_usd or self.price_usd <= 0:
+            return 0
+        return int(round((self.profit_margin_usd / self.price_usd) * 100))
+
+    def get_price_for_currency(self, currency):
+        curr = (currency or 'USD').upper()
+        if curr == 'MAD':
+            return self.effective_price_mad
+        if curr == 'EUR':
+            return self.effective_price_eur
+        return self.price_usd.quantize(Decimal('0.01'))
+
+    def get_absolute_url(self):
+        if self.slug:
+            return reverse('core:store_product', kwargs={'slug': self.slug})
+        return reverse('core:store')
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.title_en or f'product-{secrets.token_hex(3)}') or f'product-{secrets.token_hex(3)}'
+            candidate = base[:170]
+            counter = 1
+            qs = StoreItem.objects.all()
+            if self.pk:
+                qs = qs.exclude(pk=self.pk)
+            while qs.filter(slug=candidate).exists():
+                candidate = f"{base[:160]}-{counter}"
+                counter += 1
+            self.slug = candidate
+        if not self.sku and self.slug:
+            self.sku = f"NX-{self.slug[:12].upper().replace('-', '')}"
+        super().save(*args, **kwargs)
+
     class Meta:
-        verbose_name = _('Store Item')
-        verbose_name_plural = _('Store Items')
-        ordering = ['order', 'pk']
+        verbose_name = _('Store Product')
+        verbose_name_plural = _('Store Products')
+        ordering = ['order', '-is_featured', 'pk']
 
     def __str__(self):
         return self.title_en or f"Store Item #{self.pk}"
+
+
+class StoreOrder(models.Model):
+    """Customer store order supporting Dropshipping fulfillment, CMI Morocco, COD Morocco, and PayPal."""
+
+    CURRENCY_CHOICES = [
+        ('MAD', _('MAD (Moroccan Dirham)')),
+        ('USD', _('USD ($)')),
+        ('EUR', _('EUR (€)')),
+    ]
+
+    PAYMENT_METHOD_CHOICES = [
+        ('cmi', _('CMI Card Payment (Morocco — MAD)')),
+        ('cod', _('Cash on Delivery (Morocco — MAD)')),
+        ('paypal', _('PayPal International (USD / EUR)')),
+    ]
+
+    PAYMENT_STATUS_CHOICES = [
+        ('pending', _('Awaiting Payment')),
+        ('cod_pending', _('Cash on Delivery (Collect on Delivery)')),
+        ('paid', _('Paid')),
+        ('failed', _('Payment Failed')),
+        ('refunded', _('Refunded')),
+    ]
+
+    FULFILLMENT_STATUS_CHOICES = [
+        ('pending', _('Pending Review')),
+        ('awaiting_supplier', _('Ready for Supplier Dispatch')),
+        ('ordered_from_supplier', _('Ordered from Supplier')),
+        ('shipped', _('Shipped / In Transit')),
+        ('delivered', _('Delivered')),
+        ('cancelled', _('Cancelled')),
+    ]
+
+    order_number = models.CharField(_('Order Number'), max_length=32, unique=True)
+    access_token = models.CharField(_('Secure Access Token'), max_length=64, blank=True, default='')
+
+    # Customer & Language
+    customer_name = models.CharField(_('Full Name'), max_length=150)
+    customer_email = models.EmailField(_('Email Address'))
+    customer_phone = models.CharField(_('Phone / WhatsApp'), max_length=40)
+    language = models.CharField(_('Language'), max_length=10, default='en')
+
+    # Shipping Address
+    country = models.CharField(_('Country Code (ISO-2)'), max_length=4, default='MA')
+    country_name = models.CharField(_('Country Name'), max_length=80, blank=True, default='Morocco')
+    city = models.CharField(_('City'), max_length=120, blank=True, default='')
+    address_line = models.CharField(_('Street Address'), max_length=300, blank=True, default='')
+    postal_code = models.CharField(_('Postal Code'), max_length=30, blank=True, default='')
+    shipping_notes = models.TextField(_('Delivery Notes'), blank=True, default='')
+
+    # Payment & Currency
+    currency = models.CharField(_('Currency'), max_length=10, choices=CURRENCY_CHOICES, default='USD')
+    payment_method = models.CharField(_('Payment Gateway / Method'), max_length=20, choices=PAYMENT_METHOD_CHOICES, default='paypal')
+    payment_status = models.CharField(_('Payment Status'), max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
+
+    subtotal = models.DecimalField(_('Subtotal'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    shipping_fee = models.DecimalField(_('Shipping / COD Fee'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    total_amount = models.DecimalField(_('Total Charged'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    total_usd = models.DecimalField(_('Total Equivalent (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    supplier_cost_usd = models.DecimalField(_('Total Supplier Cost (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    estimated_profit_usd = models.DecimalField(_('Estimated Net Profit (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+
+    # Gateway References
+    gateway_reference = models.CharField(_('Gateway Order / Transaction ID'), max_length=180, blank=True, default='')
+
+    # Dropshipping Fulfillment & Tracking
+    fulfillment_status = models.CharField(
+        _('Dropship Fulfillment Status'), max_length=30, choices=FULFILLMENT_STATUS_CHOICES, default='pending',
+    )
+    supplier_order_ref = models.CharField(_('Supplier Order ID'), max_length=150, blank=True, default='')
+    tracking_number = models.CharField(_('Carrier Tracking Number'), max_length=150, blank=True, default='')
+    tracking_url = models.URLField(_('Carrier Tracking URL'), max_length=500, blank=True, default='')
+    admin_notes = models.TextField(_('Admin Notes'), blank=True, default='')
+
+    paid_at = models.DateTimeField(_('Paid At'), null=True, blank=True)
+    shipped_at = models.DateTimeField(_('Shipped At'), null=True, blank=True)
+    created_at = models.DateTimeField(_('Created At'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('Updated At'), auto_now=True)
+
+    @property
+    def has_digital_items(self):
+        return self.items.filter(product_type='digital_tool').exists()
+
+    @property
+    def has_physical_items(self):
+        return self.items.exclude(product_type='digital_tool').exists()
+
+    def save(self, *args, **kwargs):
+        if not self.order_number:
+            stamp = timezone.now().strftime('%Y%m%d')
+            self.order_number = f"NX-{stamp}-{secrets.token_hex(2).upper()}"
+        if not self.access_token:
+            self.access_token = secrets.token_urlsafe(24)
+        super().save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = _('Store Order')
+        verbose_name_plural = _('Store Orders')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.order_number} — {self.customer_name} ({self.total_amount} {self.currency})"
+
+
+class StoreOrderItem(models.Model):
+    """Line item inside a StoreOrder, snapshotting supplier info & unit profit at order time."""
+
+    order = models.ForeignKey(StoreOrder, on_delete=models.CASCADE, related_name='items', verbose_name=_('Order'))
+    product = models.ForeignKey(StoreItem, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_('Product'))
+
+    product_title = models.CharField(_('Product Title'), max_length=200)
+    product_sku = models.CharField(_('Product SKU'), max_length=64, blank=True, default='')
+    product_type = models.CharField(_('Product Type'), max_length=30, default='physical_gear')
+    selected_variant = models.CharField(_('Selected Variant'), max_length=120, blank=True, default='')
+
+    supplier_name = models.CharField(_('Supplier Name'), max_length=120, blank=True, default='')
+    supplier_sku = models.CharField(_('Supplier SKU'), max_length=120, blank=True, default='')
+    supplier_product_url = models.URLField(_('Supplier Product URL'), max_length=600, blank=True, default='')
+
+    quantity = models.PositiveIntegerField(_('Quantity'), default=1)
+    unit_price = models.DecimalField(_('Unit Price'), max_digits=10, decimal_places=2)
+    unit_cost_usd = models.DecimalField(_('Unit Supplier Cost (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    line_total = models.DecimalField(_('Line Total'), max_digits=10, decimal_places=2)
+
+    supplier_order_id = models.CharField(_('Supplier Item Order ID'), max_length=150, blank=True, default='')
+    tracking_number = models.CharField(_('Tracking Number'), max_length=150, blank=True, default='')
+
+    class Meta:
+        verbose_name = _('Order Line Item')
+        verbose_name_plural = _('Order Line Items')
+
+    def __str__(self):
+        return f"{self.quantity}x {self.product_title}"
+
+
+class StorePaymentTransaction(models.Model):
+    """Audit trail for every CMI, PayPal, and COD payment event."""
+
+    STATUS_CHOICES = [
+        ('initiated', _('Initiated')),
+        ('authorized', _('Authorized')),
+        ('captured', _('Captured / Paid')),
+        ('failed', _('Failed')),
+        ('cancelled', _('Cancelled')),
+    ]
+
+    order = models.ForeignKey(StoreOrder, on_delete=models.CASCADE, related_name='transactions', verbose_name=_('Order'))
+    gateway = models.CharField(_('Payment Gateway'), max_length=20)
+    gateway_transaction_id = models.CharField(_('Gateway Transaction ID'), max_length=200, blank=True, default='')
+    amount = models.DecimalField(_('Amount'), max_digits=10, decimal_places=2)
+    currency = models.CharField(_('Currency'), max_length=10)
+    status = models.CharField(_('Status'), max_length=20, choices=STATUS_CHOICES, default='initiated')
+    raw_payload = models.TextField(_('Gateway Payload Log'), blank=True, default='')
+    created_at = models.DateTimeField(_('Created At'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Payment Transaction')
+        verbose_name_plural = _('Payment Transactions')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"[{self.gateway.upper()}] {self.order.order_number} — {self.amount} {self.currency} ({self.status})"
 
 
 

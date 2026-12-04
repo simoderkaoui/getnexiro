@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block seo %}
+{% render_seo title=page_seo_title description="Complete your getNexiro Store order with CMI Morocco, Cash on Delivery, or PayPal." noindex=True %}
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 7.5rem;">
+    <div class="container">
+        <div class="store-cart-header">
+            <h1 class="page-title">{% trans "Secure" %} <span class="text-gradient">{% trans "Checkout" %}</span></h1>
+            <a href="{% url 'core:store_cart' %}" class="btn btn-outline btn-sm">← {% trans "Back to Cart" %}</a>
+        </div>
+
+        {% if errors %}
+        <div class="glass-card store-error-banner">
+            <strong>⚠ {% trans "Please check the following:" %}</strong>
+            <ul>
+                {% for err in errors %}<li>{{ err }}</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" class="store-two-col" id="checkoutForm">
+            {% csrf_token %}
+            <div class="glass-card store-checkout-form">
+                <h2>1. {% trans "Contact & Shipping Details" %}</h2>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="customerName" class="form-label">{% trans "Full Name" %} *</label>
+                        <input type="text" id="customerName" name="customer_name" required class="form-input" value="{{ form_data.customer_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerEmail" class="form-label">{% trans "Email Address" %} *</label>
+                        <input type="email" id="customerEmail" name="customer_email" required class="form-input" value="{{ form_data.customer_email }}">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="customerPhone" class="form-label">{% trans "Phone / WhatsApp" %} *</label>
+                        <input type="text" id="customerPhone" name="customer_phone" required class="form-input" placeholder="+212 6..." value="{{ form_data.customer_phone }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="countrySelect" class="form-label">{% trans "Country / Destination" %} *</label>
+                        <select id="countrySelect" name="country" class="form-input" onchange="syncCountryPaymentRules()">
+                            {% for code, label in countries %}
+                            <option value="{{ code }}" {% if form_data.country == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                {% if cart.has_physical %}
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="cityInput" class="form-label">{% trans "City" %} *</label>
+                        <input type="text" id="cityInput" name="city" required class="form-input" placeholder="{% trans 'Tangier, Casablanca, Paris...' %}" value="{{ form_data.city }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="postalInput" class="form-label">{% trans "Postal Code" %}</label>
+                        <input type="text" id="postalInput" name="postal_code" class="form-input" value="{{ form_data.postal_code }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="addressInput" class="form-label">{% trans "Street Address / Apartment" %} *</label>
+                    <input type="text" id="addressInput" name="address_line" required class="form-input" value="{{ form_data.address_line }}">
+                </div>
+                <div class="form-group">
+                    <label for="notesInput" class="form-label">{% trans "Delivery Notes (Optional)" %}</label>
+                    <textarea id="notesInput" name="shipping_notes" rows="2" class="form-input">{{ form_data.shipping_notes }}</textarea>
+                </div>
+                {% else %}
+                <div class="store-digital-notice">
+                    ⚡ {% trans "Digital-only order: no physical shipping address needed. Your download link will unlock immediately after payment." %}
+                </div>
+                {% endif %}
+
+                <h2 style="margin-top: 2rem;">2. {% trans "Payment Method (Morocco & International)" %}</h2>
+                <div class="payment-options-list">
+                    <label class="payment-option-card">
+                        <input type="radio" name="payment_method" value="cmi" {% if form_data.payment_method == 'cmi' %}checked{% endif %}>
+                        <div class="payment-option-body">
+                            <div class="payment-option-top">
+                                <strong>🇲🇦 {% trans "CMI Morocco (Moroccan Bank Card / Visa / Mastercard)" %}</strong>
+                                <span class="badge-pill">{{ cart.total_mad }} MAD</span>
+                            </div>
+                            <p class="text-dim">{% trans "Pay securely in MAD via Centre Monétique Interbancaire 3D-Secure." %}{% if not cmi_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
+                        </div>
+                    </label>
+
+                    <label class="payment-option-card" id="codOptionCard" data-has-physical="{% if cart.has_physical %}1{% else %}0{% endif %}" data-allow-cod="{% if cart.cod_eligible or not cart.has_physical %}{% if cart.has_physical %}1{% else %}0{% endif %}{% else %}1{% endif %}">
+                        <input type="radio" name="payment_method" value="cod" id="codRadio" {% if form_data.payment_method == 'cod' %}checked{% endif %}>
+                        <div class="payment-option-body">
+                            <div class="payment-option-top">
+                                <strong>💵 {% trans "Cash on Delivery (Morocco Only — Paiement à la livraison)" %}</strong>
+                                <span class="badge-pill">{{ cart.total_mad }} MAD</span>
+                            </div>
+                            <p class="text-dim" id="codNote">
+                                {% if not cart.has_physical %}
+                                    {% trans "Unavailable for digital-only downloads." %}
+                                {% else %}
+                                    {% trans "Pay cash directly to the courier upon delivery anywhere in Morocco." %}
+                                {% endif %}
+                            </p>
+                        </div>
+                    </label>
+
+                    <label class="payment-option-card">
+                        <input type="radio" name="payment_method" value="paypal" {% if form_data.payment_method == 'paypal' %}checked{% endif %}>
+                        <div class="payment-option-body">
+                            <div class="payment-option-top">
+                                <strong>🌍 {% trans "PayPal International (PayPal Balance or Global Card)" %}</strong>
+                                <span class="badge-pill">${{ cart.total_usd }} USD</span>
+                            </div>
+                            <p class="text-dim">{% trans "Recommended for Europe, US, Middle East & international buyers." %}{% if not paypal_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
+                        </div>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-full btn-glow" style="margin-top: 1.75rem;">
+                    {% trans "Place Order & Continue to Payment" %} →
+                </button>
+            </div>
+
+            <aside class="glass-card store-summary-box">
+                <h2>{% trans "Order Summary" %}</h2>
+                <div class="checkout-mini-items">
+                    {% for line in cart.lines %}
+                    <div class="checkout-mini-row">
+                        <span>{{ line.qty }}× {{ line.product.title }}{% if line.variant %} <small class="text-dim">({{ line.variant }})</small>{% endif %}</span>
+                        <strong>{{ line.line_total_display }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="summary-line">
+                    <span>{% trans "Subtotal" %}</span>
+                    <strong>{{ cart.subtotal_display }}</strong>
+                </div>
+                <div class="summary-line">
+                    <span>{% trans "Shipping" %}</span>
+                    <strong>{{ cart.shipping_display }}</strong>
+                </div>
+                <div class="summary-total">
+                    <span>{% trans "Estimated Total" %}</span>
+                    <strong>{{ cart.total_display }}</strong>
+                </div>
+                <p class="text-dim" style="font-size: 0.8rem; margin-top: 0.75rem;">
+                    🔒 {% trans "CMI & COD orders settle in MAD; PayPal settles in USD/EUR automatically." %}
+                </p>
+            </aside>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function syncCountryPaymentRules() {
+    var sel = document.getElementById('countrySelect');
+    var codRadio = document.getElementById('codRadio');
+    var codCard = document.getElementById('codOptionCard');
+    var hasPhysical = codCard && codCard.dataset.hasPhysical === '1';
+    if (!sel || !codRadio) return;
+    var isMorocco = sel.value === 'MA';
+    var allowCod = isMorocco && hasPhysical;
+    codRadio.disabled = !allowCod;
+    codCard.style.opacity = allowCod ? '1' : '0.5';
+    if (!allowCod && codRadio.checked) {
+        var pp = document.querySelector('input[name="payment_method"][value="paypal"]');
+        if (pp) pp.checked = true;
+    }
+}
+document.addEventListener('DOMContentLoaded', syncCountryPaymentRules);
+</script>
+{% endblock %}

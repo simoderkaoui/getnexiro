@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block seo %}
+{% render_seo obj=product title=page_seo_title description=page_seo_description %}
+{% endblock %}
+
+{% block structured_data %}
+{% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.title|escapejs }}",
+  "description": "{{ product.short_description|escapejs }}",
+  "sku": "{{ product.sku|escapejs }}",
+  "brand": { "@type": "Brand", "name": "getNexiro" },
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "{{ currency }}",
+    "price": "{{ product_price_curr }}",
+    "availability": "https://schema.org/InStock",
+    "url": "{{ SITE_URL }}{{ product.get_absolute_url }}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="section store-product-section" style="padding-top: 7.5rem;">
+    <div class="container">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb" style="margin-bottom: 1.5rem;">
+            {% for crumb in breadcrumbs %}
+                {% if not forloop.last %}
+                <a href="{{ crumb.url }}">{{ crumb.name }}</a> <span aria-hidden="true">/</span>
+                {% else %}
+                <span>{{ crumb.name }}</span>
+                {% endif %}
+            {% endfor %}
+        </nav>
+
+        <div class="store-detail-grid glass-card">
+            <div class="store-detail-media">
+                {% if product.display_image_url %}
+                <img src="{{ product.display_image_url }}" alt="{{ product.title }}" class="store-detail-img" id="mainProductImage">
+                {% else %}
+                <div class="store-detail-emoji">{{ product.emoji }}</div>
+                {% endif %}
+                {% if product.discount_percent > 0 %}
+                <span class="store-discount-badge">-{{ product.discount_percent }}%</span>
+                {% endif %}
+
+                {% if product.gallery_list|length > 1 %}
+                <div class="store-gallery-thumbs">
+                    {% for img_url in product.gallery_list %}
+                    <button type="button" class="store-thumb-btn" onclick="document.getElementById('mainProductImage').src='{{ img_url|escapejs }}'">
+                        <img src="{{ img_url }}" alt="{{ product.title }}" loading="lazy">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="store-detail-info">
+                <div class="store-card-meta">
+                    <span class="store-cat-tag">{{ product.category.icon|default:product.emoji }} {{ product.category.name|default:product.get_product_type_display }}</span>
+                    <span class="store-rating">★ {{ product.rating }} · {{ product.sales_count }} {% trans "sold" %}</span>
+                </div>
+
+                <h1 class="store-detail-title">{{ product.title }}</h1>
+                <p class="store-detail-sku text-dim">SKU: <code>{{ product.sku }}</code></p>
+
+                <div class="store-detail-price-box">
+                    <span class="store-detail-price">{% store_item_price product currency %}</span>
+                    {% store_item_compare_price product currency as cmp_price %}
+                    {% if cmp_price %}
+                    <span class="store-price-old">{{ cmp_price }}</span>
+                    {% endif %}
+                    <form method="post" action="{% url 'core:store_currency' %}" style="margin-inline-start: auto;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <select name="currency" class="form-input store-currency-select" onchange="this.form.submit()" aria-label="{% trans 'Currency' %}">
+                            {% for code, info in currencies.items %}
+                            <option value="{{ code }}" {% if currency == code %}selected{% endif %}>{{ code }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                <p class="store-detail-desc">{{ product.description }}</p>
+
+                <form method="post" action="{% url 'core:store_cart_add' %}" class="store-purchase-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product.pk }}">
+
+                    {% if product.variants_list %}
+                    <div class="form-group">
+                        <label for="variantSelect" class="form-label">{% trans "Select Option / Variant" %}</label>
+                        <select name="variant" id="variantSelect" class="form-input">
+                            {% for v in product.variants_list %}
+                            <option value="{{ v }}">{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="store-buy-row">
+                        <div class="store-qty-wrap">
+                            <label for="qtyInput" class="sr-only">{% trans "Quantity" %}</label>
+                            <input type="number" name="qty" id="qtyInput" value="1" min="1" max="50" class="form-input store-qty-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline btn-lg">{% trans "Add to Cart" %}</button>
+                        <button type="submit" name="buy_now" value="1" class="btn btn-primary btn-lg btn-glow">{% trans "Buy Now" %}</button>
+                    </div>
+                </form>
+
+                <div class="store-fulfillment-box">
+                    {% if product.is_digital %}
+                    <div>⚡ <strong>{% trans "Instant Digital Delivery:" %}</strong> {% trans "Download link emailed & unlocked immediately after CMI or PayPal payment." %}</div>
+                    <div>📜 <strong>{% trans "License:" %}</strong> {{ product.license_type }}</div>
+                    {% else %}
+                    <div>🇲🇦 <strong>{% trans "Morocco Delivery:" %}</strong> {{ product.estimated_delivery_ma }} {% if product.allow_cod_morocco %}· <span class="text-cyan">{% trans "Cash on Delivery & CMI Card Accepted" %}</span>{% else %}· <span>{% trans "CMI Card / PayPal Prepay" %}</span>{% endif %}</div>
+                    <div>🌍 <strong>{% trans "International Delivery:" %}</strong> {{ product.estimated_delivery_intl }} · {% trans "PayPal Accepted Worldwide" %}</div>
+                    <div>📦 <strong>{% trans "Fulfilled From:" %}</strong> {{ product.shipping_from }}</div>
+                    {% endif %}
+                </div>
+
+                {% if product.specs_list %}
+                <div class="store-specs-box">
+                    <h3>{% trans "Technical Specifications" %}</h3>
+                    <ul>
+                        {% for spec in product.specs_list %}
+                        <li>✓ {{ spec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if related_products %}
+        <div style="margin-top: 4rem;">
+            <h2 class="section-title" style="margin-bottom: 1.5rem;">{% trans "More Developer Gear & Tools" %}</h2>
+            <div class="store-products-grid">
+                {% for rel in related_products %}
+                <article class="store-product-card glass-card">
+                    <a href="{{ rel.get_absolute_url }}" class="store-card-media">
+                        {% if rel.display_image_url %}
+                        <img src="{{ rel.display_image_url }}" alt="{{ rel.title }}" loading="lazy">
+                        {% else %}
+                        <div class="store-card-emoji-fallback">{{ rel.emoji }}</div>
+                        {% endif %}
+                    </a>
+                    <div class="store-card-body">
+                        <h3 class="store-card-title"><a href="{{ rel.get_absolute_url }}">{{ rel.title }}</a></h3>
+                        <div class="store-card-footer">
+                            <span class="store-price-now">{% store_item_price rel currency %}</span>
+                            <a href="{{ rel.get_absolute_url }}" class="btn btn-outline btn-sm">{% trans "View" %}</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
