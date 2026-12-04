@@ -116,11 +116,11 @@
 
                 <div class="store-fulfillment-box">
                     {% if product.is_digital %}
-                    <div>⚡ <strong>{% trans "Instant Digital Delivery:" %}</strong> {% trans "Download link emailed & unlocked immediately after CMI or PayPal payment." %}</div>
+                    <div>⚡ <strong>{% trans "Instant Digital Delivery:" %}</strong> {% trans "Download link emailed & unlocked immediately after Card or PayPal payment." %}</div>
                     <div>📜 <strong>{% trans "License:" %}</strong> {{ product.license_type }}</div>
                     {% else %}
-                    <div>🇲🇦 <strong>{% trans "Morocco Delivery:" %}</strong> {{ product.estimated_delivery_ma }} {% if product.allow_cod_morocco %}· <span class="text-cyan">{% trans "Cash on Delivery & CMI Card Accepted" %}</span>{% else %}· <span>{% trans "CMI Card / PayPal Prepay" %}</span>{% endif %}</div>
-                    <div>🌍 <strong>{% trans "International Delivery:" %}</strong> {{ product.estimated_delivery_intl }} · {% trans "PayPal Accepted Worldwide" %}</div>
+                    <div>🇲🇦 <strong>{% trans "Morocco Delivery:" %}</strong> {{ product.estimated_delivery_ma }} · <span class="text-cyan">{% trans "Credit Card & PayPal Accepted" %}</span></div>
+                    <div>🌍 <strong>{% trans "International Delivery:" %}</strong> {{ product.estimated_delivery_intl }} · {% trans "Visa, Mastercard & PayPal Worldwide" %}</div>
                     <div>📦 <strong>{% trans "Fulfilled From:" %}</strong> {{ product.shipping_from }}</div>
                     {% endif %}
                 </div>

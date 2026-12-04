@@ -5415,3 +5415,113 @@ msgstr "Transaction de paiement"
 
 msgid "Payment Transactions"
 msgstr "Transactions de paiement"
+
+msgid "Credit / Debit Card (Visa / Mastercard)"
+msgstr "Carte Bancaire (Visa / Mastercard)"
+
+msgid "PayPal"
+msgstr "PayPal"
+
+msgid "Shipping Fee"
+msgstr "Frais de livraison"
+
+msgid "Credit & Debit Cards (Visa / Mastercard)"
+msgstr "Cartes Bancaires (Visa / Mastercard)"
+
+msgid "PayPal Checkout (Morocco & Worldwide)"
+msgstr "Paiement PayPal (Maroc & International)"
+
+msgid "Card & PayPal"
+msgstr "Carte & PayPal"
+
+msgid "Credit Card & PayPal Accepted"
+msgstr "Carte Bancaire & PayPal acceptés"
+
+msgid "Visa, Mastercard & PayPal Worldwide"
+msgstr "Visa, Mastercard & PayPal dans le monde entier"
+
+msgid ""
+"Download link emailed & unlocked immediately after Card or PayPal payment."
+msgstr ""
+"Lien de téléchargement envoyé par email et débloqué immédiatement après "
+"paiement par Carte ou PayPal."
+
+msgid "Payment Method"
+msgstr "Moyen de paiement"
+
+msgid "Credit / Debit Card (Visa, Mastercard, Apple Pay)"
+msgstr "Carte Bancaire (Visa, Mastercard, Apple Pay)"
+
+msgid ""
+"Instant encrypted card checkout for Moroccan international cards & global "
+"Visa/Mastercard."
+msgstr ""
+"Paiement crypté instantané pour cartes marocaines internationales et "
+"Visa/Mastercard mondiales."
+
+msgid "PayPal (PayPal Account or Card)"
+msgstr "PayPal (Compte PayPal ou Carte)"
+
+msgid "Pay globally with PayPal Balance or linked card in USD / EUR."
+msgstr ""
+"Payez partout dans le monde via solde PayPal ou carte liée en USD / EUR."
+
+msgid ""
+"Credit Card settles in MAD/USD/EUR; PayPal settles in USD/EUR automatically."
+msgstr ""
+"Paiement par carte en MAD/USD/EUR ; PayPal règle automatiquement en USD/EUR."
+
+msgid "Credit & Debit Card Payment"
+msgstr "Paiement par Carte Bancaire"
+
+msgid "Credit Card Sandbox Simulator Mode"
+msgstr "Simulateur Sandbox Carte Bancaire"
+
+msgid ""
+"Live Stripe Card credentials (STRIPE_SECRET_KEY) are not set in .env yet. "
+"You can simulate a Visa / Mastercard payment test below:"
+msgstr ""
+"Les clés Stripe (STRIPE_SECRET_KEY) ne sont pas encore dans .env. Simulez un"
+" test Visa / Mastercard ci-dessous :"
+
+msgid "Simulate Approved Visa / Mastercard"
+msgstr "Simuler Carte Visa / Mastercard Approuvée"
+
+msgid "Pay with Credit Card"
+msgstr "Payer par Carte Bancaire"
+
+msgid "Please choose Credit Card or PayPal."
+msgstr "Veuillez choisir Carte Bancaire ou PayPal."
+
+msgid "Checkout — Credit Card & PayPal"
+msgstr "Caisse — Carte Bancaire & PayPal"
+
+msgid "Credit card test payment approved! Order confirmed."
+msgstr "Paiement test par carte approuvé ! Commande confirmée."
+
+msgid "Card test payment was declined. You can retry payment below."
+msgstr "Le paiement test par carte a été refusé."
+
+msgid "Card payment verified! Thank you for your order."
+msgstr "Paiement par carte vérifié ! Merci pour votre commande."
+
+msgid "Card payment is still processing. Please refresh shortly."
+msgstr "Paiement par carte en cours de traitement."
+
+msgid "Unable to verify card payment automatically. Please contact support."
+msgstr "Impossible de vérifier automatiquement le paiement par carte."
+
+msgid "Card payment was cancelled. You can retry anytime below."
+msgstr "Le paiement par carte a été annulé."
+
+msgid "Could not reach card processor. Please try PayPal or retry below."
+msgstr ""
+"Impossible de joindre le processeur de carte. Essayez PayPal ou réessayez."
+
+msgid ""
+"Shop curated developer keyboards, USB-C hubs, ESP32 kits, dev merch, and "
+"Django SaaS toolkits. Secure Credit Card & PayPal checkout for Morocco & "
+"worldwide."
+msgstr ""
+"Découvrez claviers mécaniques, hubs USB-C, kits ESP32, vêtements dev et kits"
+" Django SaaS. Paiement sécurisé par Carte Bancaire et PayPal."

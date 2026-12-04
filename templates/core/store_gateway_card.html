@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block seo %}
+{% render_seo title="Credit Card Payment — getNexiro Store" description="Secure Visa / Mastercard checkout." noindex=True %}
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 8rem;">
+    <div class="container" style="max-width: 640px;">
+        <div class="glass-card" style="padding: 2.5rem; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">💳</div>
+            <h1>{% trans "Credit & Debit Card Payment" %}</h1>
+            <p class="text-dim" style="margin: 0.75rem 0 1.5rem;">
+                {% trans "Order" %} <strong>{{ order.order_number }}</strong> · <strong>{{ order.total_amount }} {{ order.currency }}</strong>
+            </p>
+
+            <div class="store-sandbox-banner">
+                <strong>🧪 {% trans "Credit Card Sandbox Simulator Mode" %}</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.88rem;">
+                    {% trans "Live Stripe Card credentials (STRIPE_SECRET_KEY) are not set in .env yet. You can simulate a Visa / Mastercard payment test below:" %}
+                </p>
+            </div>
+
+            <form method="post" action="{% url 'core:store_card_sandbox' order.order_number %}" style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+                {% csrf_token %}
+                <button type="submit" name="outcome" value="approve" class="btn btn-primary btn-lg btn-glow">
+                    ✓ {% trans "Simulate Approved Visa / Mastercard" %}
+                </button>
+                <button type="submit" name="outcome" value="decline" class="btn btn-outline btn-lg">
+                    ✕ {% trans "Simulate Declined" %}
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

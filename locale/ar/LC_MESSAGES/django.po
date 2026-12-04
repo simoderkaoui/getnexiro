@@ -5244,3 +5244,111 @@ msgstr "معاملة دفع"
 
 msgid "Payment Transactions"
 msgstr "معاملات الدفع"
+
+msgid "Credit / Debit Card (Visa / Mastercard)"
+msgstr "بطاقة بنكية (Visa / Mastercard)"
+
+msgid "PayPal"
+msgstr "PayPal"
+
+msgid "Shipping Fee"
+msgstr "رسوم الشحن"
+
+msgid "Credit & Debit Cards (Visa / Mastercard)"
+msgstr "البطاقات البنكية (Visa / Mastercard)"
+
+msgid "PayPal Checkout (Morocco & Worldwide)"
+msgstr "الدفع عبر PayPal (المغرب والعالم)"
+
+msgid "Card & PayPal"
+msgstr "بطاقة وPayPal"
+
+msgid "Credit Card & PayPal Accepted"
+msgstr "تُقبل البطاقات البنكية وPayPal"
+
+msgid "Visa, Mastercard & PayPal Worldwide"
+msgstr "Visa وMastercard وPayPal في جميع أنحاء العالم"
+
+msgid ""
+"Download link emailed & unlocked immediately after Card or PayPal payment."
+msgstr ""
+"يُرسل رابط التحميل عبر البريد ويُفتح فوراً بعد الدفع بالبطاقة أو PayPal."
+
+msgid "Payment Method"
+msgstr "طريقة الدفع"
+
+msgid "Credit / Debit Card (Visa, Mastercard, Apple Pay)"
+msgstr "بطاقة بنكية (Visa، Mastercard، Apple Pay)"
+
+msgid ""
+"Instant encrypted card checkout for Moroccan international cards & global "
+"Visa/Mastercard."
+msgstr ""
+"دفع مشفر فوري لبطاقات التجارة الإلكترونية المغربية وبطاقات Visa/Mastercard "
+"العالمية."
+
+msgid "PayPal (PayPal Account or Card)"
+msgstr "PayPal (رصيد PayPal أو بطاقة)"
+
+msgid "Pay globally with PayPal Balance or linked card in USD / EUR."
+msgstr "ادفع عالمياً برصيد PayPal أو بطاقة مرتبطة بالدولار أو اليورو."
+
+msgid ""
+"Credit Card settles in MAD/USD/EUR; PayPal settles in USD/EUR automatically."
+msgstr ""
+"الدفع بالبطاقة متاح بـ MAD/USD/EUR؛ ويتم الدفع عبر PayPal بـ USD/EUR "
+"تلقائياً."
+
+msgid "Credit & Debit Card Payment"
+msgstr "الدفع بالبطاقة البنكية"
+
+msgid "Credit Card Sandbox Simulator Mode"
+msgstr "محاكي اختبار البطاقة البنكية"
+
+msgid ""
+"Live Stripe Card credentials (STRIPE_SECRET_KEY) are not set in .env yet. "
+"You can simulate a Visa / Mastercard payment test below:"
+msgstr ""
+"مفاتيح Stripe الحية غير مفعلة بعد في .env. يمكنك محاكاة دفع Visa / "
+"Mastercard أدناه:"
+
+msgid "Simulate Approved Visa / Mastercard"
+msgstr "محاكاة قبول بطاقة Visa / Mastercard"
+
+msgid "Pay with Credit Card"
+msgstr "الدفع بالبطاقة البنكية"
+
+msgid "Please choose Credit Card or PayPal."
+msgstr "يرجى اختيار البطاقة البنكية أو PayPal."
+
+msgid "Checkout — Credit Card & PayPal"
+msgstr "إتمام الطلب — البطاقة البنكية وPayPal"
+
+msgid "Credit card test payment approved! Order confirmed."
+msgstr "تمت الموافقة على الدفع التجريبي بالبطاقة وتأكيد الطلب."
+
+msgid "Card test payment was declined. You can retry payment below."
+msgstr "تم رفض عملية اختبار البطاقة."
+
+msgid "Card payment verified! Thank you for your order."
+msgstr "تم التحقق من الدفع بالبطاقة بنجاح! شكراً لطلبك."
+
+msgid "Card payment is still processing. Please refresh shortly."
+msgstr "لا يزال الدفع بالبطاقة قيد المعالجة."
+
+msgid "Unable to verify card payment automatically. Please contact support."
+msgstr "تعذر التحقق من الدفع بالبطاقة تلقائياً."
+
+msgid "Card payment was cancelled. You can retry anytime below."
+msgstr "تم إلغاء الدفع بالبطاقة."
+
+msgid "Could not reach card processor. Please try PayPal or retry below."
+msgstr "تعذر الاتصال بمعالج البطاقة. جرّب PayPal أو أعد المحاولة."
+
+msgid ""
+"Shop curated developer keyboards, USB-C hubs, ESP32 kits, dev merch, and "
+"Django SaaS toolkits. Secure Credit Card & PayPal checkout for Morocco & "
+"worldwide."
+msgstr ""
+"تسوّق لوحات المفاتيح الميكانيكية وموزعات USB-C وأطقم ESP32 وقوالب Django مع "
+"دفع آمن بالبطاقة البنكية وPayPal للمغرب والعالم."

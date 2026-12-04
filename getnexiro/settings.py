@@ -303,16 +303,12 @@ STORE_FREE_SHIPPING_THRESHOLD_USD = float(os.environ.get('STORE_FREE_SHIPPING_TH
 STORE_SHIPPING_FEE_MA_USD = float(os.environ.get('STORE_SHIPPING_FEE_MA_USD', '3.50'))      # ~35 MAD
 STORE_SHIPPING_FEE_INTL_USD = float(os.environ.get('STORE_SHIPPING_FEE_INTL_USD', '8.00'))  # $8 flat intl shipping
 
-# Moroccan Gateway: CMI (Centre Monétique Interbancaire)
-CMI_CLIENT_ID = os.environ.get('CMI_CLIENT_ID', '')
-CMI_STORE_KEY = os.environ.get('CMI_STORE_KEY', '')
-CMI_SANDBOX = os.environ.get('CMI_SANDBOX', 'True').lower() in ('true', '1', 't')
-CMI_GATEWAY_URL = os.environ.get(
-    'CMI_GATEWAY_URL',
-    'https://testpayment.cmi.co.ma/fim/est3Dgate' if CMI_SANDBOX else 'https://payment.cmi.co.ma/fim/est3Dgate'
-)
+# Credit Card Gateway: Stripe Checkout REST API (Morocco & International Cards: MAD / USD / EUR)
+STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
 
-# International Gateway: PayPal REST Orders v2
+# PayPal Gateway: REST Orders v2 (International & Morocco: USD / EUR)
 PAYPAL_MODE = os.environ.get('PAYPAL_MODE', 'sandbox').lower()  # 'sandbox' or 'live'
 PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', '')
 PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', '')

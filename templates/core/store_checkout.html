@@ -2,7 +2,7 @@
 {% load static i18n %}
 
 {% block seo %}
-{% render_seo title=page_seo_title description="Complete your getNexiro Store order with CMI Morocco, Cash on Delivery, or PayPal." noindex=True %}
+{% render_seo title=page_seo_title description="Complete your getNexiro Store order with Credit Card or PayPal." noindex=True %}
 {% endblock %}
 
 {% block content %}
@@ -45,7 +45,7 @@
                     </div>
                     <div class="form-group">
                         <label for="countrySelect" class="form-label">{% trans "Country / Destination" %} *</label>
-                        <select id="countrySelect" name="country" class="form-input" onchange="syncCountryPaymentRules()">
+                        <select id="countrySelect" name="country" class="form-input">
                             {% for code, label in countries %}
                             <option value="{{ code }}" {% if form_data.country == code %}selected{% endif %}>{{ label }}</option>
                             {% endfor %}
@@ -78,33 +78,16 @@
                 </div>
                 {% endif %}
 
-                <h2 style="margin-top: 2rem;">2. {% trans "Payment Method (Morocco & International)" %}</h2>
+                <h2 style="margin-top: 2rem;">2. {% trans "Payment Method" %}</h2>
                 <div class="payment-options-list">
                     <label class="payment-option-card">
-                        <input type="radio" name="payment_method" value="cmi" {% if form_data.payment_method == 'cmi' %}checked{% endif %}>
+                        <input type="radio" name="payment_method" value="card" {% if form_data.payment_method != 'paypal' %}checked{% endif %}>
                         <div class="payment-option-body">
                             <div class="payment-option-top">
-                                <strong>🇲🇦 {% trans "CMI Morocco (Moroccan Bank Card / Visa / Mastercard)" %}</strong>
-                                <span class="badge-pill">{{ cart.total_mad }} MAD</span>
+                                <strong>💳 {% trans "Credit / Debit Card (Visa, Mastercard, Apple Pay)" %}</strong>
+                                <span class="badge-pill">{{ cart.total_display }}</span>
                             </div>
-                            <p class="text-dim">{% trans "Pay securely in MAD via Centre Monétique Interbancaire 3D-Secure." %}{% if not cmi_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
-                        </div>
-                    </label>
-
-                    <label class="payment-option-card" id="codOptionCard" data-has-physical="{% if cart.has_physical %}1{% else %}0{% endif %}" data-allow-cod="{% if cart.cod_eligible or not cart.has_physical %}{% if cart.has_physical %}1{% else %}0{% endif %}{% else %}1{% endif %}">
-                        <input type="radio" name="payment_method" value="cod" id="codRadio" {% if form_data.payment_method == 'cod' %}checked{% endif %}>
-                        <div class="payment-option-body">
-                            <div class="payment-option-top">
-                                <strong>💵 {% trans "Cash on Delivery (Morocco Only — Paiement à la livraison)" %}</strong>
-                                <span class="badge-pill">{{ cart.total_mad }} MAD</span>
-                            </div>
-                            <p class="text-dim" id="codNote">
-                                {% if not cart.has_physical %}
-                                    {% trans "Unavailable for digital-only downloads." %}
-                                {% else %}
-                                    {% trans "Pay cash directly to the courier upon delivery anywhere in Morocco." %}
-                                {% endif %}
-                            </p>
+                            <p class="text-dim">{% trans "Instant encrypted card checkout for Moroccan international cards & global Visa/Mastercard." %}{% if not card_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
                         </div>
                     </label>
 
@@ -112,10 +95,10 @@
                         <input type="radio" name="payment_method" value="paypal" {% if form_data.payment_method == 'paypal' %}checked{% endif %}>
                         <div class="payment-option-body">
                             <div class="payment-option-top">
-                                <strong>🌍 {% trans "PayPal International (PayPal Balance or Global Card)" %}</strong>
+                                <strong>🅿️ {% trans "PayPal (PayPal Account or Card)" %}</strong>
                                 <span class="badge-pill">${{ cart.total_usd }} USD</span>
                             </div>
-                            <p class="text-dim">{% trans "Recommended for Europe, US, Middle East & international buyers." %}{% if not paypal_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
+                            <p class="text-dim">{% trans "Pay globally with PayPal Balance or linked card in USD / EUR." %}{% if not paypal_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
                         </div>
                     </label>
                 </div>
@@ -148,7 +131,7 @@
                     <strong>{{ cart.total_display }}</strong>
                 </div>
                 <p class="text-dim" style="font-size: 0.8rem; margin-top: 0.75rem;">
-                    🔒 {% trans "CMI & COD orders settle in MAD; PayPal settles in USD/EUR automatically." %}
+                    🔒 {% trans "Credit Card settles in MAD/USD/EUR; PayPal settles in USD/EUR automatically." %}
                 </p>
             </aside>
         </form>
@@ -156,23 +139,3 @@
 </section>
 {% endblock %}
 
-{% block extra_js %}
-<script>
-function syncCountryPaymentRules() {
-    var sel = document.getElementById('countrySelect');
-    var codRadio = document.getElementById('codRadio');
-    var codCard = document.getElementById('codOptionCard');
-    var hasPhysical = codCard && codCard.dataset.hasPhysical === '1';
-    if (!sel || !codRadio) return;
-    var isMorocco = sel.value === 'MA';
-    var allowCod = isMorocco && hasPhysical;
-    codRadio.disabled = !allowCod;
-    codCard.style.opacity = allowCod ? '1' : '0.5';
-    if (!allowCod && codRadio.checked) {
-        var pp = document.querySelector('input[name="payment_method"][value="paypal"]');
-        if (pp) pp.checked = true;
-    }
-}
-document.addEventListener('DOMContentLoaded', syncCountryPaymentRules);
-</script>
-{% endblock %}

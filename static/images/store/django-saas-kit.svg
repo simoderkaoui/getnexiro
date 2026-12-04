@@ -26,12 +26,12 @@
         <rect x="210" y="195" width="380" height="185" rx="14" fill="#0f172a" stroke="url(#grad)" stroke-width="2.5"/>
         <circle cx="236" cy="218" r="5" fill="#ef4444"/><circle cx="254" cy="218" r="5" fill="#f59e0b"/><circle cx="272" cy="218" r="5" fill="#10b981"/>
         <text x="240" y="262" fill="#0ea5e9" font-family="monospace" font-size="17">class SaaSPlatform(Tenant):</text>
-        <text x="260" y="292" fill="#e2e8f0" font-family="monospace" font-size="15">gateways = ['CMI', 'PayPal']</text>
+        <text x="260" y="292" fill="#e2e8f0" font-family="monospace" font-size="15">gateways = ['Card', 'PayPal']</text>
         <text x="260" y="322" fill="#10b981" font-family="monospace" font-size="15">locales = ['EN', 'FR', 'AR']</text>
         <text x="260" y="352" fill="#10b981" font-family="monospace" font-size="15">status = 'PRODUCTION_READY'</text>
         
   <text x="400" y="472" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="2">DJANGO 5 SAAS KIT</text>
-  <text x="400" y="504" text-anchor="middle" fill="#0ea5e9" font-family="monospace" font-size="13" font-weight="600" letter-spacing="1.5">MULTILINGUAL · CMI + PAYPAL</text>
+  <text x="400" y="504" text-anchor="middle" fill="#0ea5e9" font-family="monospace" font-size="13" font-weight="600" letter-spacing="1.5">MULTILINGUAL · CARD + PAYPAL</text>
   <rect x="330" y="532" width="140" height="24" rx="12" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.4"/>
   <text x="400" y="548" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">GETNEXIRO STORE</text>
 </svg>

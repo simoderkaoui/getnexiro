@@ -1424,7 +1424,7 @@ class StoreItem(SEOMixin):
 
 
 class StoreOrder(models.Model):
-    """Customer store order supporting Dropshipping fulfillment, CMI Morocco, COD Morocco, and PayPal."""
+    """Customer store order supporting Dropshipping fulfillment, Credit Card (Stripe), and PayPal."""
 
     CURRENCY_CHOICES = [
         ('MAD', _('MAD (Moroccan Dirham)')),
@@ -1433,14 +1433,12 @@ class StoreOrder(models.Model):
     ]
 
     PAYMENT_METHOD_CHOICES = [
-        ('cmi', _('CMI Card Payment (Morocco — MAD)')),
-        ('cod', _('Cash on Delivery (Morocco — MAD)')),
-        ('paypal', _('PayPal International (USD / EUR)')),
+        ('card', _('Credit / Debit Card (Visa / Mastercard)')),
+        ('paypal', _('PayPal')),
     ]
 
     PAYMENT_STATUS_CHOICES = [
         ('pending', _('Awaiting Payment')),
-        ('cod_pending', _('Cash on Delivery (Collect on Delivery)')),
         ('paid', _('Paid')),
         ('failed', _('Payment Failed')),
         ('refunded', _('Refunded')),
@@ -1474,11 +1472,11 @@ class StoreOrder(models.Model):
 
     # Payment & Currency
     currency = models.CharField(_('Currency'), max_length=10, choices=CURRENCY_CHOICES, default='USD')
-    payment_method = models.CharField(_('Payment Gateway / Method'), max_length=20, choices=PAYMENT_METHOD_CHOICES, default='paypal')
+    payment_method = models.CharField(_('Payment Gateway / Method'), max_length=20, choices=PAYMENT_METHOD_CHOICES, default='card')
     payment_status = models.CharField(_('Payment Status'), max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
 
     subtotal = models.DecimalField(_('Subtotal'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
-    shipping_fee = models.DecimalField(_('Shipping / COD Fee'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    shipping_fee = models.DecimalField(_('Shipping Fee'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
     total_amount = models.DecimalField(_('Total Charged'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
     total_usd = models.DecimalField(_('Total Equivalent (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
     supplier_cost_usd = models.DecimalField(_('Total Supplier Cost (USD)'), max_digits=10, decimal_places=2, default=Decimal('0.00'))
@@ -1558,7 +1556,7 @@ class StoreOrderItem(models.Model):
 
 
 class StorePaymentTransaction(models.Model):
-    """Audit trail for every CMI, PayPal, and COD payment event."""
+    """Audit trail for every Credit Card (Stripe) and PayPal payment event."""
 
     STATUS_CHOICES = [
         ('initiated', _('Initiated')),
