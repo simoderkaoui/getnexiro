@@ -2356,7 +2356,7 @@ class FiveFeaturesTests(TestCase):
 
 
 class StoreDropshipAndPaymentTests(TestCase):
-    """Comprehensive tests for Store catalog, dropshipping economics, cart, Credit Card & PayPal."""
+    """Comprehensive tests for Store catalog, dropshipping economics, cart, PayPal & COD."""
 
     def setUp(self):
         from core.management.commands.seed_store import seed_store_catalog
@@ -2411,11 +2411,9 @@ class StoreDropshipAndPaymentTests(TestCase):
         self.client.post('/en/store/cart/update/', {'key': key, 'action': 'remove'})
         self.assertEqual(len(self.client.session['store_cart']), 0)
 
-    def test_credit_card_checkout_dropship_profit_and_webhook(self):
-        import hashlib, hmac, json, time
+    def test_morocco_cod_checkout_and_dropship_profit(self):
         from core.models import StoreOrder
         from django.core import mail
-        from django.test import override_settings
         mail.outbox = []
 
         self.client.post('/en/store/cart/add/', {'product_id': self.gear.pk, 'qty': 1})
@@ -2427,53 +2425,43 @@ class StoreDropshipAndPaymentTests(TestCase):
             'city': 'Tangier',
             'address_line': '15 Avenue Mohammed VI',
             'postal_code': '90000',
-            'payment_method': 'card',
+            'payment_method': 'cod',
         })
         self.assertEqual(res.status_code, 302)
         order = StoreOrder.objects.get(customer_email='youssef@tangier.ma')
-        self.assertEqual(order.payment_method, 'card')
-        self.assertEqual(order.payment_status, 'pending')
+        self.assertEqual(order.currency, 'MAD')
+        self.assertEqual(order.payment_method, 'cod')
+        self.assertEqual(order.payment_status, 'cod_pending')
+        self.assertEqual(order.fulfillment_status, 'awaiting_supplier')
         self.assertGreater(order.estimated_profit_usd, 0)
+        self.assertEqual(len(mail.outbox), 2)
 
-        # Verify rejected non-card/non-paypal methods (e.g., removed CMI/COD)
+        # International country should reject COD
         self.client.post('/en/store/cart/add/', {'product_id': self.gear.pk, 'qty': 1})
+        res_intl = self.client.post('/en/store/checkout/', {
+            'customer_name': 'Jean Dupont',
+            'customer_email': 'jean@paris.fr',
+            'customer_phone': '+33612345678',
+            'country': 'FR',
+            'city': 'Paris',
+            'address_line': '10 Rue de Rivoli',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(res_intl.status_code, 200)
+        self.assertContains(res_intl, 'Morocco only')
+
+        # Removed methods (card/cmi) must be rejected
         res_bad = self.client.post('/en/store/checkout/', {
-            'customer_name': 'Youssef Bennani',
-            'customer_email': 'youssef@tangier.ma',
-            'customer_phone': '+212600112233',
-            'country': 'MA',
-            'city': 'Tangier',
-            'address_line': '15 Avenue Mohammed VI',
-            'payment_method': 'cmi',
+            'customer_name': 'Jean Dupont',
+            'customer_email': 'jean@paris.fr',
+            'customer_phone': '+33612345678',
+            'country': 'FR',
+            'city': 'Paris',
+            'address_line': '10 Rue de Rivoli',
+            'payment_method': 'card',
         })
         self.assertEqual(res_bad.status_code, 200)
-        self.assertContains(res_bad, 'Credit Card or PayPal')
-
-        # Verify Stripe webhook signature verification & fulfillment trigger
-        event_payload = json.dumps({
-            'type': 'checkout.session.completed',
-            'data': {
-                'object': {
-                    'id': 'cs_test_12345',
-                    'client_reference_id': order.order_number,
-                    'payment_status': 'paid',
-                }
-            }
-        }).encode('utf-8')
-        ts = str(int(time.time()))
-        wh_secret = 'whsec_test_secret'
-        sig_hex = hmac.new(wh_secret.encode('utf-8'), f"{ts}.".encode('utf-8') + event_payload, hashlib.sha256).hexdigest()
-
-        with override_settings(STRIPE_WEBHOOK_SECRET=wh_secret):
-            bad_wh = self.client.post('/en/store/payment/card/webhook/', data=event_payload, content_type='application/json', HTTP_STRIPE_SIGNATURE=f't={ts},v1=forged')
-            self.assertEqual(bad_wh.status_code, 400)
-
-            ok_wh = self.client.post('/en/store/payment/card/webhook/', data=event_payload, content_type='application/json', HTTP_STRIPE_SIGNATURE=f't={ts},v1={sig_hex}')
-            self.assertEqual(ok_wh.status_code, 200)
-            order.refresh_from_db()
-            self.assertEqual(order.payment_status, 'paid')
-            self.assertEqual(order.fulfillment_status, 'awaiting_supplier')
-            self.assertEqual(len(mail.outbox), 2)
+        self.assertContains(res_bad, 'PayPal or Cash on Delivery')
 
     def test_paypal_sandbox_digital_checkout_and_tracking(self):
         from core.models import StoreOrder

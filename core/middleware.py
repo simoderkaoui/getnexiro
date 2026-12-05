@@ -286,19 +286,19 @@ class SecurityHeadersMiddleware:
         )
 
         # Content-Security-Policy — allow only trusted origins
-        # Relaxed enough for GTM, Google Fonts, YouTube embeds, PayPal, Stripe, and inline styles
+        # Relaxed enough for GTM, Google Fonts, YouTube embeds, PayPal, and inline styles
         if not request.path.startswith('/admin/'):
             response['Content-Security-Policy'] = (
                 "default-src 'self'; "
-                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://www.paypal.com https://www.sandbox.paypal.com https://js.stripe.com; "
+                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://www.paypal.com https://www.sandbox.paypal.com; "
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 "font-src 'self' https://fonts.gstatic.com; "
                 "img-src 'self' data: https: blob:; "
-                "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.paypal.com https://www.sandbox.paypal.com https://api.stripe.com; "
-                "frame-src 'self' https://www.google.com https://www.youtube.com https://www.googletagmanager.com https://www.paypal.com https://www.sandbox.paypal.com https://js.stripe.com https://checkout.stripe.com; "
+                "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.paypal.com https://www.sandbox.paypal.com; "
+                "frame-src 'self' https://www.google.com https://www.youtube.com https://www.googletagmanager.com https://www.paypal.com https://www.sandbox.paypal.com; "
                 "object-src 'none'; "
                 "base-uri 'self'; "
-                "form-action 'self' https://checkout.stripe.com https://www.paypal.com https://www.sandbox.paypal.com"
+                "form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com"
             )
 
         return response

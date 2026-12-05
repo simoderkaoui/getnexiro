@@ -2,10 +2,8 @@
 getNexiro Store — E-Commerce, Dropshipping, Cart & Payment Gateway Views.
 
 Supports ONLY:
-1. Credit / Debit Card (Stripe Checkout REST API — Visa, Mastercard, Apple/Google Pay in MAD / USD / EUR)
-2. PayPal (PayPal Orders API v2 — PayPal Balance or Card in USD / EUR)
-
-Includes built-in Sandbox Simulators when live merchant credentials aren't configured yet.
+1. PayPal (Orders API v2 — PayPal Balance or Card worldwide & Morocco, USD / EUR)
+2. Cash on Delivery / COD (Paiement à la livraison — Morocco physical orders in MAD)
 """
 
 import hmac
@@ -23,7 +21,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _, get_language
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from core.dropshipping import dispatch_order_to_suppliers
@@ -41,14 +38,10 @@ from core.payments import (
     SUPPORTED_CURRENCIES,
     calculate_shipping_fee_usd,
     capture_paypal_order,
-    card_is_configured,
     convert_usd_to_currency,
     create_paypal_order,
-    create_stripe_checkout_session,
     format_price,
     paypal_is_configured,
-    retrieve_stripe_checkout_session,
-    verify_stripe_webhook_signature,
 )
 
 logger = logging.getLogger(__name__)
@@ -69,8 +62,8 @@ def _get_cart_raw(request):
     return cart if isinstance(cart, dict) else {}
 
 
-def _build_cart_summary(request, currency=None, country_code=None, payment_method='card'):
-    """Resolve session cart into detailed line items, totals & shipping."""
+def _build_cart_summary(request, currency=None, country_code=None, payment_method='paypal'):
+    """Resolve session cart into detailed line items, totals, COD eligibility & shipping."""
     curr = (currency or _get_store_currency(request)).upper()
     country = (country_code or request.session.get('store_country') or ('MA' if curr == 'MAD' else 'INTL')).upper()
     raw = _get_cart_raw(request)
@@ -95,6 +88,7 @@ def _build_cart_summary(request, currency=None, country_code=None, payment_metho
     total_qty = 0
     has_physical = False
     has_digital = False
+    all_allow_cod = True
 
     cleaned_raw = {}
     for key, entry in raw.items():
@@ -125,8 +119,11 @@ def _build_cart_summary(request, currency=None, country_code=None, payment_metho
 
         if product.is_digital:
             has_digital = True
+            all_allow_cod = False
         else:
             has_physical = True
+            if not product.allow_cod_morocco:
+                all_allow_cod = False
 
         lines.append({
             'key': key,
@@ -167,6 +164,8 @@ def _build_cart_summary(request, currency=None, country_code=None, payment_metho
         'supplier_cost_usd': supplier_cost_usd,
         'has_physical': has_physical,
         'has_digital': has_digital,
+        'cod_eligible': has_physical and all_allow_cod and country == 'MA',
+        'cod_items_eligible': has_physical and all_allow_cod,
         'free_threshold_display': format_price(free_threshold_curr, curr),
     }
 
@@ -279,7 +278,7 @@ def store_catalog(request):
         'page_seo_title': f"{_('Developer Hardware, Tools & Merch Store')} | getNexiro",
         'page_seo_description': _(
             "Shop curated developer keyboards, USB-C hubs, ESP32 kits, dev merch, and Django SaaS toolkits. "
-            "Secure Credit Card & PayPal checkout for Morocco & worldwide."
+            "Cash on Delivery across Morocco and PayPal worldwide."
         ),
         'breadcrumbs': [
             {'name': _('Home'), 'url': reverse('core:home')},
@@ -431,10 +430,10 @@ def store_cart_update(request):
     return redirect('core:store_cart')
 
 
-# ── Checkout & Order Creation (PayPal & Credit Card Only) ─────
+# ── Checkout & Order Creation (PayPal & COD Only) ─────────────
 
 def store_checkout(request):
-    """Unified checkout supporting ONLY Credit Card (Visa/Mastercard) and PayPal."""
+    """Unified checkout supporting ONLY PayPal and Cash on Delivery (Morocco)."""
     config = SiteConfig.load()
     currency = _get_store_currency(request)
     default_country = (request.GET.get('country') or ('MA' if currency == 'MAD' else 'INTL')).upper()
@@ -445,6 +444,7 @@ def store_checkout(request):
         return redirect('core:store')
 
     errors = []
+    default_pm = 'cod' if (default_country == 'MA' and summary['cod_eligible']) else 'paypal'
     form_data = {
         'customer_name': '',
         'customer_email': '',
@@ -454,7 +454,7 @@ def store_checkout(request):
         'address_line': '',
         'postal_code': '',
         'shipping_notes': '',
-        'payment_method': 'card',
+        'payment_method': default_pm,
     }
 
     if request.method == 'POST':
@@ -469,11 +469,13 @@ def store_checkout(request):
         if not form_data['customer_phone']:
             errors.append(_('Please enter your phone or WhatsApp number for delivery coordination.'))
 
-        # Card supports MAD/USD/EUR; PayPal settles in USD or EUR
-        if payment_method == 'paypal':
-            charge_currency = 'EUR' if currency == 'EUR' else 'USD'
+        # COD operates in MAD; PayPal settles in USD or EUR
+        if payment_method == 'cod':
+            charge_currency = 'MAD'
+        elif currency == 'EUR':
+            charge_currency = 'EUR'
         else:
-            charge_currency = currency if currency in ('MAD', 'USD', 'EUR') else 'USD'
+            charge_currency = 'USD'
 
         summary = _build_cart_summary(request, currency=charge_currency, country_code=country_code, payment_method=payment_method)
 
@@ -482,8 +484,12 @@ def store_checkout(request):
         if summary['has_physical'] and not form_data['address_line']:
             errors.append(_('Please provide your street delivery address.'))
 
-        if payment_method not in ('card', 'paypal'):
-            errors.append(_('Please choose Credit Card or PayPal.'))
+        if payment_method not in ('cod', 'paypal'):
+            errors.append(_('Please choose PayPal or Cash on Delivery.'))
+        if payment_method == 'cod' and country_code != 'MA':
+            errors.append(_('Cash on Delivery is available in Morocco only. Please choose PayPal for international orders.'))
+        if payment_method == 'cod' and not summary['cod_eligible']:
+            errors.append(_('Cash on Delivery is not available for digital-only or print-on-demand items in your cart. Please pay via PayPal.'))
 
         if not errors:
             lang = (get_language() or 'en').lower()[:2]
@@ -511,14 +517,14 @@ def store_checkout(request):
                     shipping_notes=form_data['shipping_notes'][:600],
                     currency=charge_currency,
                     payment_method=payment_method,
-                    payment_status='pending',
+                    payment_status='cod_pending' if payment_method == 'cod' else 'pending',
                     subtotal=summary['subtotal'],
                     shipping_fee=summary['shipping_fee'],
                     total_amount=summary['total'],
                     total_usd=summary['total_usd'],
                     supplier_cost_usd=supplier_cost_total,
                     estimated_profit_usd=est_profit,
-                    fulfillment_status='pending',
+                    fulfillment_status='awaiting_supplier' if payment_method == 'cod' else 'pending',
                 )
                 for line in summary['lines']:
                     prod = line['product']
@@ -543,7 +549,7 @@ def store_checkout(request):
                     gateway=payment_method,
                     amount=order.total_amount,
                     currency=order.currency,
-                    status='initiated',
+                    status='authorized' if payment_method == 'cod' else 'initiated',
                     raw_payload='Order initiated from checkout',
                 )
 
@@ -552,8 +558,13 @@ def store_checkout(request):
             request.session['store_cart'] = {}
             request.session.modified = True
 
-            if payment_method == 'card':
-                return redirect('core:store_card_start', order_number=order.order_number)
+            if payment_method == 'cod':
+                try:
+                    dispatch_order_to_suppliers(order)
+                except Exception:
+                    pass
+                send_store_order_emails(order, request=request)
+                return redirect(f"{reverse('core:store_order_detail', kwargs={'order_number': order.order_number})}?token={order.access_token}")
 
             if payment_method == 'paypal':
                 return redirect('core:store_paypal_start', order_number=order.order_number)
@@ -566,9 +577,8 @@ def store_checkout(request):
         'countries': COUNTRIES,
         'form_data': form_data,
         'errors': errors,
-        'card_live': card_is_configured(),
         'paypal_live': paypal_is_configured(),
-        'page_seo_title': f"{_('Checkout — Credit Card & PayPal')} | getNexiro Store",
+        'page_seo_title': f"{_('Checkout — PayPal & Cash on Delivery')} | getNexiro Store",
         'noindex': True,
         'breadcrumbs': [
             {'name': _('Home'), 'url': reverse('core:home')},
@@ -577,129 +587,6 @@ def store_checkout(request):
         ],
     }
     return render(request, 'core/store_checkout.html', ctx)
-
-
-# ── Credit / Debit Card Gateway Views (Stripe Checkout) ───────
-
-def store_card_start(request, order_number):
-    """Create Stripe Checkout session (or Sandbox simulator if STRIPE_SECRET_KEY isn't configured)."""
-    order = get_object_or_404(StoreOrder, order_number=order_number)
-    if not _authorize_order_view(request, order):
-        return redirect('core:store')
-
-    if order.payment_status == 'paid':
-        return redirect(f"{reverse('core:store_order_detail', kwargs={'order_number': order.order_number})}?token={order.access_token}")
-
-    if card_is_configured():
-        success_url = request.build_absolute_uri(reverse('core:store_card_return')) + f"?oid={order.order_number}&session_id={{CHECKOUT_SESSION_ID}}"
-        cancel_url = request.build_absolute_uri(reverse('core:store_card_cancel')) + f"?oid={order.order_number}"
-        try:
-            sess_id, checkout_url, raw = create_stripe_checkout_session(order, success_url, cancel_url)
-            order.gateway_reference = sess_id
-            order.save(update_fields=['gateway_reference'])
-            StorePaymentTransaction.objects.create(
-                order=order, gateway='card', gateway_transaction_id=sess_id,
-                amount=order.total_amount, currency=order.currency,
-                status='initiated', raw_payload=json.dumps(raw)[:4000],
-            )
-            if checkout_url:
-                return redirect(checkout_url)
-        except Exception as exc:
-            logger.error("Card checkout error for %s: %s", order.order_number, exc)
-            messages.error(request, _('Could not reach card processor. Please try PayPal or retry below.'))
-            return redirect(f"{reverse('core:store_order_detail', kwargs={'order_number': order.order_number})}?token={order.access_token}")
-
-    return render(request, 'core/store_gateway_card.html', {
-        'config': SiteConfig.load(),
-        'order': order,
-        'is_live': False,
-        'noindex': True,
-    })
-
-
-@require_POST
-def store_card_sandbox_complete(request, order_number):
-    """Simulate Credit Card approval/decline ONLY when STRIPE_SECRET_KEY is not configured."""
-    if card_is_configured():
-        return HttpResponse('Live Card processor configured; simulator disabled.', status=403)
-    order = get_object_or_404(StoreOrder, order_number=order_number)
-    if not _authorize_order_view(request, order):
-        return redirect('core:store')
-
-    outcome = request.POST.get('outcome', 'approve')
-    if outcome == 'approve':
-        _mark_order_paid(order, 'card', f'CARD-SANDBOX-{order.order_number}', 'Simulated Credit Card Visa/Mastercard approval')
-        messages.success(request, _('Credit card test payment approved! Order confirmed.'))
-    else:
-        order.payment_status = 'failed'
-        order.save(update_fields=['payment_status'])
-        StorePaymentTransaction.objects.create(
-            order=order, gateway='card', amount=order.total_amount, currency=order.currency,
-            status='failed', raw_payload='Simulated card decline',
-        )
-        messages.error(request, _('Card test payment was declined. You can retry payment below.'))
-    return redirect(f"{reverse('core:store_order_detail', kwargs={'order_number': order.order_number})}?token={order.access_token}")
-
-
-def store_card_return(request):
-    """Customer return URL after completing Stripe Checkout card payment."""
-    session_id = (request.GET.get('session_id') or '').strip()
-    oid = (request.GET.get('oid') or '').strip()
-    order = StoreOrder.objects.filter(order_number=oid).first() or StoreOrder.objects.filter(gateway_reference=session_id).first()
-    if not order:
-        return redirect('core:store')
-
-    _remember_owned_order(request, order)
-    if session_id and card_is_configured():
-        try:
-            is_paid, raw = retrieve_stripe_checkout_session(session_id)
-            if is_paid:
-                _mark_order_paid(order, 'card', session_id, json.dumps(raw))
-                messages.success(request, _('Card payment verified! Thank you for your order.'))
-            else:
-                messages.warning(request, _('Card payment is still processing. Please refresh shortly.'))
-        except Exception as exc:
-            logger.error("Stripe session verification failed for %s: %s", order.order_number, exc)
-            messages.error(request, _('Unable to verify card payment automatically. Please contact support.'))
-
-    return redirect(f"{reverse('core:store_order_detail', kwargs={'order_number': order.order_number})}?token={order.access_token}")
-
-
-def store_card_cancel(request):
-    oid = (request.GET.get('oid') or '').strip()
-    order = StoreOrder.objects.filter(order_number=oid).first()
-    if order:
-        _remember_owned_order(request, order)
-        StorePaymentTransaction.objects.create(
-            order=order, gateway='card', amount=order.total_amount, currency=order.currency,
-            status='cancelled', raw_payload='Customer cancelled card checkout',
-        )
-        messages.warning(request, _('Card payment was cancelled. You can retry anytime below.'))
-        return redirect(f"{reverse('core:store_order_detail', kwargs={'order_number': order.order_number})}?token={order.access_token}")
-    return redirect('core:store')
-
-
-@csrf_exempt
-@require_POST
-def store_card_webhook(request):
-    """Stripe webhook handler verifying Stripe-Signature HMAC-SHA256."""
-    sig = request.META.get('HTTP_STRIPE_SIGNATURE', '')
-    if not verify_stripe_webhook_signature(request.body, sig):
-        return HttpResponse('Invalid signature', status=400)
-
-    try:
-        event = json.loads(request.body.decode('utf-8'))
-    except Exception:
-        return HttpResponse('Invalid payload', status=400)
-
-    if event.get('type') == 'checkout.session.completed':
-        sess = event.get('data', {}).get('object', {})
-        oid = (sess.get('client_reference_id') or sess.get('metadata', {}).get('order_number') or '').strip()
-        order = StoreOrder.objects.filter(order_number=oid).first()
-        if order and sess.get('payment_status') == 'paid':
-            _mark_order_paid(order, 'card', sess.get('id', oid), json.dumps(sess))
-
-    return HttpResponse('OK', status=200)
 
 
 # ── PayPal Gateway Views ──────────────────────────────────────
@@ -805,7 +692,7 @@ def store_paypal_cancel(request):
 # ── Order Confirmation & Public Order Tracker ─────────────────
 
 def store_order_detail(request, order_number):
-    """Order confirmation, digital download vault, dropship tracking & payment retry page."""
+    """Order confirmation, digital download vault, dropship tracking & PayPal retry page."""
     order = get_object_or_404(
         StoreOrder.objects.prefetch_related('items__product', 'transactions'),
         order_number=order_number,

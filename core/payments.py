@@ -1,21 +1,17 @@
 """
-getNexiro Store — Payment Gateway Integrations (Credit Card & PayPal).
+getNexiro Store — Payment Gateway Integrations (PayPal & Cash on Delivery ONLY).
 
-Supported Gateways ONLY:
-1. Credit / Debit Card (Stripe Checkout REST API — Visa, Mastercard, Apple/Google Pay in MAD / USD / EUR)
-2. PayPal (PayPal Orders API v2 — PayPal Balance or Card in USD / EUR)
+Supported Payment Methods:
+1. PayPal (PayPal Orders API v2 — PayPal Balance or Linked Card in USD / EUR worldwide & Morocco)
+2. Cash on Delivery / COD (Paiement à la livraison — Morocco physical orders in MAD)
 
-When live merchant credentials (STRIPE_SECRET_KEY or PAYPAL_CLIENT_ID/PAYPAL_CLIENT_SECRET)
-are not configured in `.env`, built-in Sandbox Simulator routes let you test the entire
-checkout flow safely without errors.
+When live PayPal API credentials (PAYPAL_CLIENT_ID & PAYPAL_CLIENT_SECRET) are not
+configured in `.env`, a built-in PayPal Sandbox Simulator lets you test checkout safely.
 """
 
 import base64
-import hashlib
-import hmac
 import json
 import logging
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -83,9 +79,9 @@ def format_price(amount, currency='USD'):
     return f"${amt}"
 
 
-def calculate_shipping_fee_usd(subtotal_usd, country_code, has_physical_items, payment_method='card'):
+def calculate_shipping_fee_usd(subtotal_usd, country_code, has_physical_items, payment_method='paypal'):
     """
-    Calculate flat shipping fee in USD:
+    Calculate flat shipping / COD fee in USD:
     - Pure digital carts have $0 shipping.
     - Orders >= threshold qualify for free shipping ($0).
     - Morocco physical orders: $3.50 (35 MAD).
@@ -101,106 +97,7 @@ def calculate_shipping_fee_usd(subtotal_usd, country_code, has_physical_items, p
     return Decimal(str(getattr(settings, 'STORE_SHIPPING_FEE_INTL_USD', 8.00)))
 
 
-# ── 1. Credit / Debit Card (Stripe Checkout REST API) ─────────
-
-def card_is_configured():
-    return bool(getattr(settings, 'STRIPE_SECRET_KEY', '').strip())
-
-
-def create_stripe_checkout_session(order, success_url, cancel_url):
-    """
-    Create a Stripe Hosted Checkout Session via REST API (zero external pip deps).
-    Supports Visa, Mastercard, Apple Pay & Google Pay in MAD, USD, or EUR.
-    Returns (session_id, checkout_url, raw_response).
-    """
-    secret_key = getattr(settings, 'STRIPE_SECRET_KEY', '').strip()
-    currency_lower = (order.currency or 'USD').lower()
-    if currency_lower not in ('mad', 'usd', 'eur'):
-        currency_lower = 'usd'
-        unit_cents = int((Decimal(str(order.total_usd)) * 100).quantize(Decimal('1')))
-    else:
-        unit_cents = int((Decimal(str(order.total_amount)) * 100).quantize(Decimal('1')))
-
-    form_pairs = [
-        ('mode', 'payment'),
-        ('success_url', success_url),
-        ('cancel_url', cancel_url),
-        ('client_reference_id', order.order_number),
-        ('customer_email', order.customer_email),
-        ('payment_method_types[0]', 'card'),
-        ('line_items[0][quantity]', '1'),
-        ('line_items[0][price_data][currency]', currency_lower),
-        ('line_items[0][price_data][unit_amount]', str(max(50, unit_cents))),
-        ('line_items[0][price_data][product_data][name]', f"getNexiro Store Order {order.order_number}"),
-        ('metadata[order_number]', order.order_number),
-    ]
-    encoded = urllib.parse.urlencode(form_pairs).encode('utf-8')
-    auth_header = base64.b64encode(f"{secret_key}:".encode('utf-8')).decode('ascii')
-
-    req = urllib.request.Request(
-        'https://api.stripe.com/v1/checkout/sessions',
-        data=encoded,
-        headers={
-            'Authorization': f'Basic {auth_header}',
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        method='POST',
-    )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        data = json.loads(resp.read().decode('utf-8'))
-        return data.get('id', ''), data.get('url', ''), data
-
-
-def retrieve_stripe_checkout_session(session_id):
-    """Fetch a Stripe Checkout Session to confirm payment_status == 'paid'."""
-    secret_key = getattr(settings, 'STRIPE_SECRET_KEY', '').strip()
-    auth_header = base64.b64encode(f"{secret_key}:".encode('utf-8')).decode('ascii')
-    req = urllib.request.Request(
-        f"https://api.stripe.com/v1/checkout/sessions/{urllib.parse.quote(session_id)}",
-        headers={'Authorization': f'Basic {auth_header}'},
-        method='GET',
-    )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.loads(resp.read().decode('utf-8'))
-        return (data.get('payment_status') == 'paid'), data
-
-
-def verify_stripe_webhook_signature(raw_body_bytes, sig_header, webhook_secret=None, tolerance_sec=300):
-    """
-    Verify official Stripe-Signature header (`t=...,v1=...`) using constant-time HMAC-SHA256.
-    """
-    secret = (webhook_secret or getattr(settings, 'STRIPE_WEBHOOK_SECRET', '')).strip()
-    if not secret or not sig_header:
-        return False
-
-    timestamp = None
-    signatures = []
-    for part in sig_header.split(','):
-        if '=' not in part:
-            continue
-        k, v = part.strip().split('=', 1)
-        if k == 't':
-            timestamp = v
-        elif k == 'v1':
-            signatures.append(v)
-
-    if not timestamp or not signatures:
-        return False
-
-    try:
-        ts_int = int(timestamp)
-    except ValueError:
-        return False
-
-    if abs(int(time.time()) - ts_int) > tolerance_sec:
-        return False
-
-    signed_payload = f"{timestamp}.".encode('utf-8') + raw_body_bytes
-    expected = hmac.new(secret.encode('utf-8'), signed_payload, hashlib.sha256).hexdigest()
-    return any(hmac.compare_digest(expected, s) for s in signatures)
-
-
-# ── 2. PayPal (Orders API v2 — International & Morocco) ───────
+# ── PayPal (Orders API v2 — International & Morocco) ──────────
 
 def paypal_is_configured():
     return bool(
@@ -242,7 +139,7 @@ def get_paypal_access_token():
 def create_paypal_order(order, return_url, cancel_url):
     """
     Create a PayPal Order v2 and return (paypal_order_id, approve_url, raw_response).
-    PayPal does not support MAD directly, so MAD orders settle in USD equivalent.
+    PayPal settles in USD or EUR (MAD orders convert cleanly to USD).
     """
     token = get_paypal_access_token()
     base_url = getattr(settings, 'PAYPAL_API_BASE', 'https://api-m.sandbox.paypal.com')

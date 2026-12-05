@@ -2,7 +2,7 @@
 {% load static i18n %}
 
 {% block seo %}
-{% render_seo title=page_seo_title description="Complete your getNexiro Store order with Credit Card or PayPal." noindex=True %}
+{% render_seo title=page_seo_title description="Complete your getNexiro Store order with PayPal or Cash on Delivery." noindex=True %}
 {% endblock %}
 
 {% block content %}
@@ -45,7 +45,7 @@
                     </div>
                     <div class="form-group">
                         <label for="countrySelect" class="form-label">{% trans "Country / Destination" %} *</label>
-                        <select id="countrySelect" name="country" class="form-input">
+                        <select id="countrySelect" name="country" class="form-input" onchange="syncCountryPaymentRules()">
                             {% for code, label in countries %}
                             <option value="{{ code }}" {% if form_data.country == code %}selected{% endif %}>{{ label }}</option>
                             {% endfor %}
@@ -80,22 +80,28 @@
 
                 <h2 style="margin-top: 2rem;">2. {% trans "Payment Method" %}</h2>
                 <div class="payment-options-list">
-                    <label class="payment-option-card">
-                        <input type="radio" name="payment_method" value="card" {% if form_data.payment_method != 'paypal' %}checked{% endif %}>
+                    <label class="payment-option-card" id="codOptionCard" data-allow-cod="{% if cart.cod_items_eligible %}1{% else %}0{% endif %}">
+                        <input type="radio" name="payment_method" value="cod" id="codRadio" {% if form_data.payment_method == 'cod' %}checked{% endif %}>
                         <div class="payment-option-body">
                             <div class="payment-option-top">
-                                <strong>💳 {% trans "Credit / Debit Card (Visa, Mastercard, Apple Pay)" %}</strong>
-                                <span class="badge-pill">{{ cart.total_display }}</span>
+                                <strong>💵 {% trans "Cash on Delivery (Morocco Only — Paiement à la livraison)" %}</strong>
+                                <span class="badge-pill">{{ cart.total_mad }} MAD</span>
                             </div>
-                            <p class="text-dim">{% trans "Instant encrypted card checkout for Moroccan international cards & global Visa/Mastercard." %}{% if not card_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
+                            <p class="text-dim" id="codNote">
+                                {% if not cart.cod_items_eligible %}
+                                    {% trans "Unavailable for digital-only or print-on-demand items. Please use PayPal." %}
+                                {% else %}
+                                    {% trans "Pay cash directly to the courier upon delivery anywhere in Morocco." %}
+                                {% endif %}
+                            </p>
                         </div>
                     </label>
 
                     <label class="payment-option-card">
-                        <input type="radio" name="payment_method" value="paypal" {% if form_data.payment_method == 'paypal' %}checked{% endif %}>
+                        <input type="radio" name="payment_method" value="paypal" {% if form_data.payment_method != 'cod' %}checked{% endif %}>
                         <div class="payment-option-body">
                             <div class="payment-option-top">
-                                <strong>🅿️ {% trans "PayPal (PayPal Account or Card)" %}</strong>
+                                <strong>🅿️ {% trans "PayPal (PayPal Balance or Card — Worldwide & Morocco)" %}</strong>
                                 <span class="badge-pill">${{ cart.total_usd }} USD</span>
                             </div>
                             <p class="text-dim">{% trans "Pay globally with PayPal Balance or linked card in USD / EUR." %}{% if not paypal_live %} ({% trans "Sandbox Test Mode Ready" %}){% endif %}</p>
@@ -131,7 +137,7 @@
                     <strong>{{ cart.total_display }}</strong>
                 </div>
                 <p class="text-dim" style="font-size: 0.8rem; margin-top: 0.75rem;">
-                    🔒 {% trans "Credit Card settles in MAD/USD/EUR; PayPal settles in USD/EUR automatically." %}
+                    🔒 {% trans "COD orders settle in MAD on delivery; PayPal settles in USD/EUR automatically." %}
                 </p>
             </aside>
         </form>
@@ -139,3 +145,23 @@
 </section>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+function syncCountryPaymentRules() {
+    var sel = document.getElementById('countrySelect');
+    var codRadio = document.getElementById('codRadio');
+    var codCard = document.getElementById('codOptionCard');
+    var itemsAllowCod = codCard && codCard.dataset.allowCod === '1';
+    if (!sel || !codRadio) return;
+    var isMorocco = sel.value === 'MA';
+    var allowCod = isMorocco && itemsAllowCod;
+    codRadio.disabled = !allowCod;
+    codCard.style.opacity = allowCod ? '1' : '0.5';
+    if (!allowCod && codRadio.checked) {
+        var pp = document.querySelector('input[name="payment_method"][value="paypal"]');
+        if (pp) pp.checked = true;
+    }
+}
+document.addEventListener('DOMContentLoaded', syncCountryPaymentRules);
+</script>
+{% endblock %}

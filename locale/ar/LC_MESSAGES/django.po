@@ -5352,3 +5352,55 @@ msgid ""
 msgstr ""
 "تسوّق لوحات المفاتيح الميكانيكية وموزعات USB-C وأطقم ESP32 وقوالب Django مع "
 "دفع آمن بالبطاقة البنكية وPayPal للمغرب والعالم."
+
+msgid "PayPal (PayPal Account or Card — USD / EUR)"
+msgstr "PayPal (رصيد PayPal أو بطاقة — دولار / يورو)"
+
+msgid "Cash on Delivery (Morocco)"
+msgstr "الدفع عند الاستلام (المغرب)"
+
+msgid "PayPal Checkout (International & Morocco)"
+msgstr "الدفع عبر PayPal (دولياً وفي المغرب)"
+
+msgid "Cash on Delivery & PayPal Accepted"
+msgstr "الدفع عند الاستلام وPayPal مقبولان"
+
+msgid "PayPal Checkout"
+msgstr "الدفع عبر PayPal"
+
+msgid "Download link emailed & unlocked immediately after PayPal payment."
+msgstr "يُرسل رابط التحميل عبر البريد ويُفتح فوراً بعد الدفع عبر PayPal."
+
+msgid ""
+"Unavailable for digital-only or print-on-demand items. Please use PayPal."
+msgstr "غير متاح للمنتجات الرقمية أو الطباعة عند الطلب. يرجى استخدام PayPal."
+
+msgid "PayPal (PayPal Balance or Card — Worldwide & Morocco)"
+msgstr "PayPal (رصيد PayPal أو بطاقة — المغرب والعالم)"
+
+msgid ""
+"COD orders settle in MAD on delivery; PayPal settles in USD/EUR "
+"automatically."
+msgstr ""
+"الدفع عند الاستلام بالدرهم المغربي؛ ويتم الدفع عبر PayPal بالدولار أو اليورو"
+" تلقائياً."
+
+msgid "Please choose PayPal or Cash on Delivery."
+msgstr "يرجى اختيار PayPal أو الدفع عند الاستلام."
+
+msgid ""
+"Cash on Delivery is not available for digital-only or print-on-demand items "
+"in your cart. Please pay via PayPal."
+msgstr ""
+"الدفع عند الاستلام غير متاح للمنتجات الرقمية أو الطباعة عند الطلب. ادفع عبر "
+"PayPal."
+
+msgid "Checkout — PayPal & Cash on Delivery"
+msgstr "إتمام الطلب — PayPal والدفع عند الاستلام"
+
+msgid ""
+"Shop curated developer keyboards, USB-C hubs, ESP32 kits, dev merch, and "
+"Django SaaS toolkits. Cash on Delivery across Morocco and PayPal worldwide."
+msgstr ""
+"تسوّق لوحات المفاتيح الميكانيكية وموزعات USB-C وأطقم ESP32 وقوالب Django مع "
+"الدفع عند الاستلام بالمغرب وPayPal عالمياً."

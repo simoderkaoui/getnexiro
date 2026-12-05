@@ -5525,3 +5525,56 @@ msgid ""
 msgstr ""
 "Découvrez claviers mécaniques, hubs USB-C, kits ESP32, vêtements dev et kits"
 " Django SaaS. Paiement sécurisé par Carte Bancaire et PayPal."
+
+msgid "PayPal (PayPal Account or Card — USD / EUR)"
+msgstr "PayPal (Compte PayPal ou Carte — USD / EUR)"
+
+msgid "Cash on Delivery (Morocco)"
+msgstr "Paiement à la livraison (Maroc)"
+
+msgid "PayPal Checkout (International & Morocco)"
+msgstr "Paiement PayPal (International & Maroc)"
+
+msgid "Cash on Delivery & PayPal Accepted"
+msgstr "Paiement à la livraison & PayPal acceptés"
+
+msgid "PayPal Checkout"
+msgstr "Paiement PayPal"
+
+msgid "Download link emailed & unlocked immediately after PayPal payment."
+msgstr ""
+"Lien de téléchargement envoyé par email et débloqué immédiatement après "
+"paiement PayPal."
+
+msgid ""
+"Unavailable for digital-only or print-on-demand items. Please use PayPal."
+msgstr "Indisponible pour les articles numériques ou POD. Utilisez PayPal."
+
+msgid "PayPal (PayPal Balance or Card — Worldwide & Morocco)"
+msgstr "PayPal (Solde PayPal ou Carte — Maroc & Monde)"
+
+msgid ""
+"COD orders settle in MAD on delivery; PayPal settles in USD/EUR "
+"automatically."
+msgstr ""
+"Paiement à la livraison en MAD ; PayPal règle automatiquement en USD/EUR."
+
+msgid "Please choose PayPal or Cash on Delivery."
+msgstr "Veuillez choisir PayPal ou Paiement à la livraison."
+
+msgid ""
+"Cash on Delivery is not available for digital-only or print-on-demand items "
+"in your cart. Please pay via PayPal."
+msgstr ""
+"Le paiement à la livraison n'est pas disponible pour les articles numériques"
+" ou POD. Payez via PayPal."
+
+msgid "Checkout — PayPal & Cash on Delivery"
+msgstr "Caisse — PayPal & Paiement à la livraison"
+
+msgid ""
+"Shop curated developer keyboards, USB-C hubs, ESP32 kits, dev merch, and "
+"Django SaaS toolkits. Cash on Delivery across Morocco and PayPal worldwide."
+msgstr ""
+"Découvrez claviers mécaniques, hubs USB-C, kits ESP32, vêtements dev et kits"
+" Django SaaS. Paiement à la livraison au Maroc et PayPal dans le monde."

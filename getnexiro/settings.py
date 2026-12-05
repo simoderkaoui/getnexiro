@@ -303,12 +303,7 @@ STORE_FREE_SHIPPING_THRESHOLD_USD = float(os.environ.get('STORE_FREE_SHIPPING_TH
 STORE_SHIPPING_FEE_MA_USD = float(os.environ.get('STORE_SHIPPING_FEE_MA_USD', '3.50'))      # ~35 MAD
 STORE_SHIPPING_FEE_INTL_USD = float(os.environ.get('STORE_SHIPPING_FEE_INTL_USD', '8.00'))  # $8 flat intl shipping
 
-# Credit Card Gateway: Stripe Checkout REST API (Morocco & International Cards: MAD / USD / EUR)
-STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
-STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
-STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
-
-# PayPal Gateway: REST Orders v2 (International & Morocco: USD / EUR)
+# PayPal Gateway: REST Orders v2 (PayPal & Card Checkout — USD / EUR)
 PAYPAL_MODE = os.environ.get('PAYPAL_MODE', 'sandbox').lower()  # 'sandbox' or 'live'
 PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', '')
 PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', '')

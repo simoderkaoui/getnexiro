@@ -17,8 +17,8 @@
         <p class="page-subtitle">{% trans "Curated mechanical keyboards, USB-C hubs, ESP32 IoT kits, dev apparel & SaaS boilerplates — shipped across Morocco & worldwide." %}</p>
 
         <div class="store-trust-strip">
-            <span class="store-trust-pill">💳 {% trans "Credit & Debit Cards (Visa / Mastercard)" %}</span>
-            <span class="store-trust-pill">🅿️ {% trans "PayPal Checkout (Morocco & Worldwide)" %}</span>
+            <span class="store-trust-pill">💵 {% trans "Cash on Delivery (Morocco)" %}</span>
+            <span class="store-trust-pill">🅿️ {% trans "PayPal Checkout (International & Morocco)" %}</span>
             <span class="store-trust-pill">📦 {% trans "Tracked Dropshipping & Instant Digital Vault" %}</span>
         </div>
     </div>
@@ -126,7 +126,9 @@
                         <span class="ship-badge ship-digital">⚡ {% trans "Instant Download" %}</span>
                         {% else %}
                         <span class="ship-badge">🌍 {{ product.estimated_delivery_ma }}</span>
-                        <span class="ship-badge ship-cod">💳 {% trans "Card & PayPal" %}</span>
+                        {% if product.allow_cod_morocco %}
+                        <span class="ship-badge ship-cod">🇲🇦 {% trans "COD OK" %}</span>
+                        {% endif %}
                         {% endif %}
                     </div>
 
