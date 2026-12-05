@@ -2402,13 +2402,32 @@ class StoreDropshipAndPaymentTests(TestCase):
         data = res_ajax.json()
         self.assertTrue(data['ok'])
         self.assertEqual(data['cart_count'], 2)
+        self.assertEqual(len(data['items']), 1)
+        self.assertEqual(data['items'][0]['title'], self.gear.title_en)
+
+        # Hover cart is rendered globally on non-store pages too (e.g. home page)
+        res_home = self.client.get('/en/')
+        self.assertContains(res_home, 'id="hoverCartDropdown"')
+        self.assertContains(res_home, self.gear.title_en)
+        self.assertContains(res_home, 'data-action="remove"')
 
         cart = self.client.session['store_cart']
         key = next(iter(cart.keys()))
-        self.client.post('/en/store/cart/update/', {'key': key, 'qty': 3})
+        res_upd = self.client.post(
+            '/en/store/cart/update/',
+            {'key': key, 'qty': 3},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res_upd.json()['cart_count'], 3)
         self.assertEqual(self.client.session['store_cart'][key]['qty'], 3)
 
-        self.client.post('/en/store/cart/update/', {'key': key, 'action': 'remove'})
+        res_rm = self.client.post(
+            '/en/store/cart/update/',
+            {'key': key, 'action': 'remove'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res_rm.json()['cart_count'], 0)
+        self.assertEqual(len(res_rm.json()['items']), 0)
         self.assertEqual(len(self.client.session['store_cart']), 0)
 
     def test_morocco_cod_checkout_and_dropship_profit(self):

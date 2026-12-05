@@ -329,3 +329,8 @@
     right: auto;
     left: 12px;
 }
+
+[dir="rtl"] .hover-cart-dropdown {
+    right: auto;
+    left: 0;
+}

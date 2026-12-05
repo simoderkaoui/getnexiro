@@ -5578,3 +5578,9 @@ msgid ""
 msgstr ""
 "Découvrez claviers mécaniques, hubs USB-C, kits ESP32, vêtements dev et kits"
 " Django SaaS. Paiement à la livraison au Maroc et PayPal dans le monde."
+
+msgid "Cart Preview"
+msgstr "Aperçu du panier"
+
+msgid "View Cart"
+msgstr "Voir le panier"

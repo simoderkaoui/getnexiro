@@ -168,32 +168,3 @@
     </div>
 </section>
 {% endblock %}
-
-{% block extra_js %}
-<script>
-document.querySelectorAll('.js-ajax-cart-form').forEach(function(form) {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        var btn = form.querySelector('button[type="submit"]');
-        var origText = btn.textContent;
-        btn.disabled = true;
-        fetch(form.action, {
-            method: 'POST',
-            body: new FormData(form),
-            headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
-        }).then(function(r) { return r.json(); }).then(function(data) {
-            if (data && data.ok) {
-                var navBadge = document.getElementById('navCartCount');
-                var pageBadge = document.getElementById('storePageCartCount');
-                if (navBadge) { navBadge.textContent = data.cart_count; navBadge.style.display = 'inline-flex'; }
-                if (pageBadge) { pageBadge.textContent = data.cart_count; }
-                btn.textContent = '✓';
-                setTimeout(function() { btn.textContent = origText; btn.disabled = false; }, 1200);
-            } else {
-                form.submit();
-            }
-        }).catch(function() { form.submit(); });
-    });
-});
-</script>
-{% endblock %}

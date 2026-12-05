@@ -1,0 +1,67 @@
+{% load i18n %}
+{# ── HOVER CART POPOVER (Works on every page without leaving the page) ── #}
+<div class="nav-cart-wrapper" id="navCartWrapper"
+     data-update-url="{% url 'core:store_cart_update' %}"
+     data-csrf="{{ csrf_token }}"
+     data-empty-text="{% trans 'Your cart is currently empty' %}"
+     data-browse-text="{% trans 'Browse Store' %}"
+     data-browse-url="{% url 'core:store' %}"
+     data-remove-label="{% trans 'Remove item' %}">
+    <a href="{% url 'core:store_cart' %}" class="nav-cart-btn" id="navCartTrigger"
+       aria-label="{% trans 'Shopping Cart' %}" title="{% trans 'Store Cart' %}" aria-haspopup="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <span class="nav-cart-count" id="navCartCount" {% if store_cart_count == 0 %}style="display:none;"{% endif %}>{{ store_cart_count }}</span>
+    </a>
+
+    <div class="hover-cart-dropdown" id="hoverCartDropdown" role="region" aria-label="{% trans 'Cart Preview' %}">
+        <div class="hover-cart-header">
+            <span class="hover-cart-title">🛒 {% trans "Cart" %} (<span id="hoverCartHeaderCount">{{ store_cart_count }}</span>)</span>
+            <button type="button" class="hover-cart-close" id="hoverCartClose" aria-label="{% trans 'Close' %}">&times;</button>
+        </div>
+
+        <div class="hover-cart-body" id="hoverCartBody">
+            {% if store_cart_items %}
+                {% for item in store_cart_items %}
+                <div class="hover-cart-item" data-cart-key="{{ item.key }}">
+                    <a href="{{ item.url }}" class="hover-cart-thumb">
+                        {% if item.thumb %}
+                        <img src="{{ item.thumb }}" alt="{{ item.title }}" loading="lazy">
+                        {% else %}
+                        <span>{{ item.emoji }}</span>
+                        {% endif %}
+                    </a>
+                    <div class="hover-cart-info">
+                        <a href="{{ item.url }}" class="hover-cart-item-title">{{ item.title }}</a>
+                        {% if item.variant %}<span class="hover-cart-variant">{{ item.variant }}</span>{% endif %}
+                        <div class="hover-cart-meta">
+                            <div class="hover-cart-qty-ctrl">
+                                <button type="button" class="hc-qty-btn" data-action="dec" data-key="{{ item.key }}" data-qty="{{ item.qty }}" aria-label="-">−</button>
+                                <span class="hc-qty-val">{{ item.qty }}</span>
+                                <button type="button" class="hc-qty-btn" data-action="inc" data-key="{{ item.key }}" data-qty="{{ item.qty }}" aria-label="+">+</button>
+                            </div>
+                            <strong class="hover-cart-price">{{ item.line_total_display }}</strong>
+                        </div>
+                    </div>
+                    <button type="button" class="hover-cart-remove" data-action="remove" data-key="{{ item.key }}" title="{% trans 'Remove item' %}" aria-label="{% trans 'Remove item' %}">✕</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="hover-cart-empty">
+                    <p>{% trans "Your cart is currently empty" %}</p>
+                    <a href="{% url 'core:store' %}" class="btn btn-outline btn-sm">{% trans "Browse Store" %}</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="hover-cart-footer" id="hoverCartFooter" {% if not store_cart_items %}style="display:none;"{% endif %}>
+            <div class="hover-cart-subtotal-row">
+                <span>{% trans "Subtotal" %}</span>
+                <strong id="hoverCartSubtotal">{{ store_cart_subtotal }}</strong>
+            </div>
+            <div class="hover-cart-actions">
+                <a href="{% url 'core:store_cart' %}" class="btn btn-outline btn-sm">{% trans "View Cart" %}</a>
+                <a href="{% url 'core:store_checkout' %}" class="btn btn-primary btn-sm btn-glow">{% trans "Checkout" %} →</a>
+            </div>
+        </div>
+    </div>
+</div>

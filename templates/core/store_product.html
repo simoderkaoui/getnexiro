@@ -89,7 +89,7 @@
 
                 <p class="store-detail-desc">{{ product.description }}</p>
 
-                <form method="post" action="{% url 'core:store_cart_add' %}" class="store-purchase-form">
+                <form method="post" action="{% url 'core:store_cart_add' %}" class="store-purchase-form js-ajax-cart-form">
                     {% csrf_token %}
                     <input type="hidden" name="product_id" value="{{ product.pk }}">
 

@@ -5404,3 +5404,9 @@ msgid ""
 msgstr ""
 "تسوّق لوحات المفاتيح الميكانيكية وموزعات USB-C وأطقم ESP32 وقوالب Django مع "
 "الدفع عند الاستلام بالمغرب وPayPal عالمياً."
+
+msgid "Cart Preview"
+msgstr "معاينة السلة"
+
+msgid "View Cart"
+msgstr "عرض السلة"

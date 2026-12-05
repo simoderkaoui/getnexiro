@@ -358,6 +358,30 @@ def store_cart(request):
     return render(request, 'core/store_cart.html', ctx)
 
 
+def _serialize_cart_payload(summary, message=''):
+    """Build JSON-safe cart payload for live AJAX updates & hover cart."""
+    return {
+        'ok': True,
+        'cart_count': summary['total_qty'],
+        'subtotal': summary['subtotal_display'],
+        'total': summary['total_display'],
+        'message': str(message) if message else '',
+        'items': [
+            {
+                'key': line['key'],
+                'title': str(line['product'].title),
+                'url': line['product'].get_absolute_url(),
+                'thumb': line['product'].display_image_url,
+                'emoji': line['product'].emoji,
+                'variant': line['variant'],
+                'qty': line['qty'],
+                'line_total': line['line_total_display'],
+            }
+            for line in summary['lines']
+        ],
+    }
+
+
 @require_POST
 def store_cart_add(request):
     """Add a product (and optional variant) to the session cart."""
@@ -386,12 +410,12 @@ def store_cart_add(request):
     summary = _build_cart_summary(request)
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', '')
     if is_ajax:
-        return JsonResponse({
-            'ok': True,
-            'cart_count': summary['total_qty'],
-            'subtotal': summary['subtotal_display'],
-            'message': _('Added %(title)s to cart.') % {'title': product.title},
-        })
+        return JsonResponse(
+            _serialize_cart_payload(
+                summary,
+                message=_('Added %(title)s to cart.') % {'title': product.title},
+            )
+        )
 
     if request.POST.get('buy_now') == '1':
         return redirect('core:store_checkout')
@@ -426,7 +450,7 @@ def store_cart_update(request):
 
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         summary = _build_cart_summary(request)
-        return JsonResponse({'ok': True, 'cart_count': summary['total_qty'], 'total': summary['total_display']})
+        return JsonResponse(_serialize_cart_payload(summary))
     return redirect('core:store_cart')
 
 
