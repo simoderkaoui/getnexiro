@@ -7160,3 +7160,30 @@ body.sticky-cta-active .back-to-top {
         max-width: none;
     }
 }
+
+
+/* ── PJAX / AJAX Navigation Top Progress Bar ── */
+.page-loader.is-ajax-loading {
+    display: block !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 99999;
+    background: transparent;
+    pointer-events: none;
+}
+.page-loader.is-ajax-loading .loader-bar {
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary));
+    background-size: 200% 100%;
+    animation: pjaxSlide 0.8s ease-in-out infinite;
+    box-shadow: 0 0 12px var(--color-accent);
+}
+@keyframes pjaxSlide {
+    0% { transform: translateX(-40%); }
+    50% { transform: translateX(40%); }
+    100% { transform: translateX(120%); }
+}

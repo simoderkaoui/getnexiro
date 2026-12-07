@@ -834,7 +834,7 @@
 
 {# ── 7. CAROUSEL CONTROLLER JAVASCRIPT ── #}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+(function initProjectShowcase() {
     var track = document.getElementById('showcaseTrack');
     var slides = track ? track.querySelectorAll('.showcase-slide') : [];
     var thumbs = document.querySelectorAll('.showcase-thumb-btn');
@@ -905,6 +905,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (touchEndX < touchStartX - 40) goToSlide(currentIndex + 1);
         if (touchEndX > touchStartX + 40) goToSlide(currentIndex - 1);
     }, { passive: true });
-});
+})();
 </script>
 {% endblock %}

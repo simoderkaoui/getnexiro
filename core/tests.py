@@ -2371,6 +2371,12 @@ class StoreDropshipAndPaymentTests(TestCase):
             res = self.client.get(f'/{lang}/store/')
             self.assertEqual(res.status_code, 200)
             self.assertContains(res, self.gear.get_absolute_url())
+            self.assertContains(res, 'ajax-router.js')
+            self.assertContains(res, '/static/images/store/mech-keyboard.jpg')
+            self.assertContains(res, '/static/images/store/portable-monitor.jpg')
+
+        # Verify all 14 real dropship & digital products exist with real JPG photos
+        self.assertEqual(StoreItem.objects.filter(is_active=True).count(), 14)
 
         # Filter by category and search
         res_cat = self.client.get('/en/store/?category=digital-tools')

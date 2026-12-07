@@ -79,7 +79,7 @@
                     <form method="post" action="{% url 'core:store_currency' %}" style="margin-inline-start: auto;">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <select name="currency" class="form-input store-currency-select" onchange="this.form.submit()" aria-label="{% trans 'Currency' %}">
+                        <select name="currency" class="form-input store-currency-select" onchange="this.form.requestSubmit()" aria-label="{% trans 'Currency' %}">
                             {% for code, info in currencies.items %}
                             <option value="{{ code }}" {% if currency == code %}selected{% endif %}>{{ code }}</option>
                             {% endfor %}

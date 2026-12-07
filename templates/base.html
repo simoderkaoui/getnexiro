@@ -70,7 +70,7 @@
             transform: translateX(50%);
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.7">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.8">
     {% if LANGUAGE_BIDI %}
     <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.6">
     {% endif %}
@@ -191,6 +191,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         {% endif %}
         {% block content %}{% endblock %}
+        {% block extra_js %}{% endblock %}
     </main>
 
     {# ══════ FOOTER ══════ #}
@@ -344,9 +345,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </a>
 
     <script src="{% static 'js/analytics.js' %}" defer></script>
-    <script src="{% static 'js/main.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}?v=8.8" defer></script>
+    <script src="{% static 'js/ajax-router.js' %}?v=1.0" defer></script>
     <script src="{% static 'js/performance.js' %}" defer></script>
-    {% block extra_scripts %}{% endblock %}
+    <div id="pjaxExtraScripts">{% block extra_scripts %}{% endblock %}</div>
 <!-- Back to Top Button -->
 <button class="back-to-top" id="backToTop" aria-label="Back to top">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
@@ -758,7 +760,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         }).then(function(r) { return r.json(); }).then(function(data) {
             renderHoverCart(data);
             if (window.location.pathname.indexOf('/store/cart/') !== -1) {
-                window.location.reload();
+                if (typeof window.pjaxNavigate === 'function') {
+                    window.pjaxNavigate(window.location.href, { push: false, scrollTop: false });
+                } else {
+                    window.location.reload();
+                }
             }
         }).catch(function() {
             btn.disabled = false;

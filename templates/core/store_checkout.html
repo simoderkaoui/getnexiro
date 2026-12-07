@@ -162,6 +162,8 @@ function syncCountryPaymentRules() {
         if (pp) pp.checked = true;
     }
 }
+syncCountryPaymentRules();
 document.addEventListener('DOMContentLoaded', syncCountryPaymentRules);
+document.addEventListener('nexiro:page-loaded', syncCountryPaymentRules);
 </script>
 {% endblock %}

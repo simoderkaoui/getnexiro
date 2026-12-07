@@ -34,7 +34,7 @@
                 <input type="search" name="q" value="{{ search_q }}" class="form-input store-search-input"
                        placeholder="{% trans 'Search keyboards, USB-C hubs, ESP32, Django kits...' %}"
                        aria-label="{% trans 'Search store products' %}">
-                <select name="sort" class="form-input store-sort-select" onchange="this.form.submit()" aria-label="{% trans 'Sort products' %}">
+                <select name="sort" class="form-input store-sort-select" onchange="this.form.requestSubmit()" aria-label="{% trans 'Sort products' %}">
                     <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>{% trans "Featured" %}</option>
                     <option value="bestselling" {% if sort_by == 'bestselling' %}selected{% endif %}>{% trans "Best Selling" %}</option>
                     <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>{% trans "Price: Low to High" %}</option>
@@ -48,7 +48,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
                     <label for="currencySelect" class="sr-only">{% trans "Currency" %}</label>
-                    <select id="currencySelect" name="currency" class="form-input store-currency-select" onchange="this.form.submit()">
+                    <select id="currencySelect" name="currency" class="form-input store-currency-select" onchange="this.form.requestSubmit()">
                         {% for code, info in currencies.items %}
                         <option value="{{ code }}" {% if currency == code %}selected{% endif %}>{{ code }}</option>
                         {% endfor %}

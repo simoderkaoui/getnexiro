@@ -62,7 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
         updateNavbar();
     }
 
-    // ── 3. Interactive Projects Category Filter ────
+    // ── Per-page Part A (Projects Filter, Counters, Smooth Links, Reveals) ──
+    const initPagePartA = () => {
+        // ── 3. Interactive Projects Category Filter ────
     const filterButtons = document.querySelectorAll('.filter-btn');
     const projectCards  = document.querySelectorAll('.project-card');
 
@@ -174,7 +176,10 @@ document.addEventListener('DOMContentLoaded', () => {
         revealElements.forEach(el => revealObserver.observe(el));
     }
 
-    // ── 7. Back to Top Button ────────────────────
+    }; // end initPagePartA
+    initPagePartA();
+
+    // ── 7. Back to Top Button (Global) ────────────────────
     const backToTop = document.getElementById('backToTop');
     if (backToTop) {
         const toggleBackToTop = () => {
@@ -442,6 +447,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ── Per-page Part B (Console Tabs, Estimator, Mouse Spotlight) ──
+    const initPagePartB = () => {
     // ── 9. Hero Console Interactive Tabs ──────────
     const consoleTabButtons = document.querySelectorAll('.console-tab-btn[data-console-tab]');
     const paneArchitecture = document.getElementById('consolePaneArchitecture');
@@ -579,6 +586,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    }; // end initPagePartB
+    initPagePartB();
+
     // ── 12. Feature 2: Sticky Mini-CTA Bar ──────────
     const stickyMiniCta = document.getElementById('stickyMiniCta');
     const stickyCtaClose = document.getElementById('stickyCtaClose');
@@ -635,9 +645,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // ── Per-page Part C (Newsletter AJAX, Timeline, Dashboard Demo) ──
+    const initPagePartC = () => {
     // ── 13. Feature 3: Newsletter 'Morocco Web Tips' AJAX ──
     const newsletterForms = document.querySelectorAll('.newsletter-form-ajax');
     newsletterForms.forEach(form => {
+        if (form.dataset.nxBound === '1') return;
+        form.dataset.nxBound = '1';
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const emailInput = form.querySelector('input[name="email"]');
@@ -799,4 +813,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+    }; // end initPagePartC
+    initPagePartC();
+
+    window.getNexiroInitPage = () => {
+        initPagePartA();
+        initPagePartB();
+        initPagePartC();
+    };
 });
