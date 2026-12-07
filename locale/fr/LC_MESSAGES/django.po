@@ -5584,3 +5584,9 @@ msgstr "Aperçu du panier"
 
 msgid "View Cart"
 msgstr "Voir le panier"
+
+msgid "Software Engineering Services"
+msgstr "Services d'Ingénierie Logicielle"
+
+msgid "Web & Software Development Packages"
+msgstr "Packs de Développement Web & Logiciel"

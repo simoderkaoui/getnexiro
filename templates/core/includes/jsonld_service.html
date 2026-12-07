@@ -5,21 +5,30 @@
 {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": "{{ SITE_URL }}{{ request.path }}#service",
     "name": "{{ service.title|escapejs }}",
-    "description": "{{ service.description|truncatewords:30|escapejs }}",
+    "description": "{{ service.seo_description|default:service.description|truncatewords:30|escapejs }}",
     "url": "{{ SITE_URL }}{{ request.path }}",
     "provider": {
-        "@type": "Organization",
+        "@type": "ProfessionalService",
+        "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}",
-        "url": "{{ SITE_URL }}"
+        "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/"
     },
     "areaServed": [
         {"@type": "City", "name": "Tangier"},
         {"@type": "City", "name": "Tetouan"},
         {"@type": "City", "name": "Fes"},
         {"@type": "City", "name": "Meknes"},
-        {"@type": "AdministrativeArea", "name": "Northern Morocco"}
+        {"@type": "AdministrativeArea", "name": "Northern Morocco"},
+        {"@type": "Country", "name": "Morocco"},
+        {"@type": "Continent", "name": "Europe"}
     ],
+    "offers": {
+        "@type": "Offer",
+        "url": "{{ SITE_URL }}{% url 'core:quote_wizard' %}",
+        "availability": "https://schema.org/InStock"
+    },
     "serviceType": "{{ service.title|escapejs }}"
 }
 </script>

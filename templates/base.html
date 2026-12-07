@@ -115,7 +115,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <a href="{% url 'core:store' %}" class="nav-link {% if 'store' in request.resolver_match.url_name|default:'' %}active{% endif %}">{% trans "Store" %}</a>
                     <a href="{% url 'core:blog' %}" class="nav-link {% if request.resolver_match.url_name == 'blog' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">{% trans "Blog" %}</a>
                     <div class="mobile-nav-actions">
-                        <a href="{% url 'core:store_cart' %}" class="btn btn-outline btn-sm btn-full">
+                        <a href="{% url 'core:store_cart' %}" rel="nofollow" class="btn btn-outline btn-sm btn-full">
                             <span>🛒 {% trans "Store Cart" %} ({{ store_cart_count }})</span>
                         </a>
                         <button type="button" class="btn btn-outline btn-sm btn-full mobile-spotlight-trigger" id="mobileSpotlightTrigger">
@@ -245,7 +245,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <li><a href="{% url 'core:services' %}">{% trans "Services" %}</a></li>
                         <li><a href="{% url 'core:projects' %}">{% trans "Selected Works" %}</a></li>
                         <li><a href="{% url 'core:store' %}">{% trans "Dev Store" %}</a></li>
-                        <li><a href="{% url 'core:store_track' %}">{% trans "Track Store Order" %}</a></li>
+                        <li><a href="{% url 'core:store_track' %}" rel="nofollow">{% trans "Track Store Order" %}</a></li>
                         <li><a href="{% url 'core:blog' %}">{% trans "Blog" %}</a></li>
                         <li><a href="{% url 'core:client_dashboard_demo' %}">{% trans "Client Dashboard Demo" %}</a></li>
                         <li><a href="{% url 'core:contact' %}">{% trans "Contact" %}</a></li>

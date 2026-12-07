@@ -1654,10 +1654,12 @@ class SEOMasterTestSuite(TestCase):
                         self.fail(f"Invalid JSON-LD on {url}: {e}\nScript:\n{s.string}")
 
     def test_no_meta_keywords_or_obsolete_geo_tags(self):
-        """Ensure obsolete meta keywords and geo tags are removed from all pages."""
-        for v_name in ['core:home', 'core:about', 'core:contact']:
+        """Ensure rich meta keywords exist and obsolete geo tags remain removed from all pages."""
+        for v_name in ['core:home', 'core:about', 'core:contact', 'core:store']:
             soup = self._get_soup(reverse(v_name))
-            self.assertIsNone(soup.find('meta', {'name': 'keywords'}), f"Found obsolete meta keywords on {v_name}")
+            kw = soup.find('meta', {'name': 'keywords'})
+            self.assertIsNotNone(kw, f"Missing meta keywords on {v_name}")
+            self.assertTrue(len(kw.get('content', '').strip()) >= 20, f"Meta keywords too short on {v_name}")
             self.assertIsNone(soup.find('meta', {'name': 'ICBM'}), f"Found obsolete ICBM on {v_name}")
             self.assertIsNone(soup.find('meta', {'name': 'geo.position'}), f"Found obsolete geo.position on {v_name}")
             self.assertIsNone(soup.find('meta', {'name': 'geo.region'}), f"Found obsolete geo.region on {v_name}")
@@ -1833,8 +1835,10 @@ class SEOPhase3Phase4AuditTest(TestCase):
             html = res.content.decode('utf-8')
             soup = self.soup_cls(html, 'html.parser')
 
-            # 1. No meta keywords
-            self.assertIsNone(soup.find('meta', {'name': 'keywords'}), f"Found keywords meta on {url}")
+            # 1. Rich meta keywords present & non-empty
+            kw_tag = soup.find('meta', {'name': 'keywords'})
+            self.assertIsNotNone(kw_tag, f"Missing keywords meta on {url}")
+            self.assertTrue(len(kw_tag.get('content', '').strip()) >= 20, f"Empty/short keywords meta on {url}")
 
             # 2. Title length <= 60
             title_tag = soup.find('title')
@@ -2144,7 +2148,7 @@ class SEOPhase3Phase4AuditTest(TestCase):
         # 1. Contact page Google Maps embed
         res_contact = self.client.get('/en/contact/')
         soup_contact = self.soup_cls(res_contact.content.decode('utf-8'), 'html.parser')
-        iframe = soup_contact.find('iframe')
+        iframe = soup_contact.find('iframe', src=re.compile(r'maps\.google\.com'))
         self.assertIsNotNone(iframe, "Missing map iframe on contact page")
         self.assertEqual(iframe.get('loading'), 'lazy')
         self.assertIn('maps.google.com', iframe.get('src', ''))

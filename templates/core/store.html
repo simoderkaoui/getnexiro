@@ -7,6 +7,42 @@
 
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#store-catalog",
+    "name": "{{ page_seo_title|default:'getNexiro Dev Store & Dropship Hub'|escapejs }}",
+    "description": "{{ page_seo_description|escapejs }}",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": {{ products|length }},
+        "itemListElement": [
+            {% for p in products %}
+            {
+                "@type": "ListItem",
+                "position": {{ forloop.counter }},
+                "item": {
+                    "@type": "Product",
+                    "name": "{{ p.title|escapejs }}",
+                    "sku": "{{ p.sku|escapejs }}",
+                    "url": "{{ SITE_URL }}{{ p.get_absolute_url }}",
+                    {% if p.display_image_url %}"image": "{% if '://' in p.display_image_url %}{{ p.display_image_url }}{% else %}{{ SITE_URL }}{{ p.display_image_url }}{% endif %}",{% endif %}
+                    "offers": {
+                        "@type": "Offer",
+                        "priceCurrency": "{{ currency|default:'USD' }}",
+                        "price": "{{ p.price_usd }}",
+                        "availability": "https://schema.org/InStock"
+                    }
+                }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+}
+</script>
 {% endblock %}
 
 {% block content %}
@@ -55,11 +91,11 @@
                     </select>
                 </form>
 
-                <a href="{% url 'core:store_track' %}" class="btn btn-outline btn-sm">
+                <a href="{% url 'core:store_track' %}" rel="nofollow" class="btn btn-outline btn-sm">
                     📦 {% trans "Track Order" %}
                 </a>
 
-                <a href="{% url 'core:store_cart' %}" class="btn btn-primary btn-sm store-cart-btn">
+                <a href="{% url 'core:store_cart' %}" rel="nofollow" class="btn btn-primary btn-sm store-cart-btn">
                     🛒 {% trans "Cart" %}
                     <span class="store-cart-pill" id="storePageCartCount">{{ cart_summary.total_qty }}</span>
                 </a>
@@ -70,11 +106,13 @@
         <div class="store-filters-wrap">
             <div class="store-filter-pills" role="navigation" aria-label="{% trans 'Product Categories' %}">
                 <a href="{% url 'core:store' %}{% if active_type %}?type={{ active_type }}{% endif %}"
+                   {% if active_type %}rel="nofollow"{% endif %}
                    class="filter-pill {% if not active_category %}active{% endif %}">
                     {% trans "All Products" %}
                 </a>
                 {% for cat in categories %}
                 <a href="{% url 'core:store' %}?category={{ cat.slug }}{% if active_type %}&type={{ active_type }}{% endif %}"
+                   rel="nofollow"
                    class="filter-pill {% if active_category == cat.slug %}active{% endif %}">
                     <span>{{ cat.icon }}</span> {{ cat.name }}
                 </a>
@@ -83,9 +121,11 @@
 
             <div class="store-type-pills">
                 <a href="{% url 'core:store' %}{% if active_category %}?category={{ active_category }}{% endif %}"
+                   {% if active_category %}rel="nofollow"{% endif %}
                    class="type-pill {% if not active_type %}active{% endif %}">{% trans "All Types" %}</a>
                 {% for type_code, type_label in product_types %}
                 <a href="{% url 'core:store' %}?type={{ type_code }}{% if active_category %}&category={{ active_category }}{% endif %}"
+                   rel="nofollow"
                    class="type-pill {% if active_type == type_code %}active{% endif %}">{{ type_label }}</a>
                 {% endfor %}
             </div>

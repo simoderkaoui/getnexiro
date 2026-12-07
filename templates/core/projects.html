@@ -3,6 +3,34 @@
 
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#portfolio",
+    "name": "{{ page_seo_title|default:'Software & Web Development Portfolio'|escapejs }}",
+    "description": "{{ page_seo_description|escapejs }}",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": {{ projects_list|length }},
+        "itemListElement": [
+            {% for p in projects_list %}
+            {
+                "@type": "ListItem",
+                "position": {{ forloop.counter }},
+                "item": {
+                    "@type": "CreativeWork",
+                    "name": "{{ p.title|escapejs }}",
+                    "url": "{{ SITE_URL }}{% url 'core:project_detail' p.slug %}"
+                }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+}
+</script>
 {% endblock %}
 
 {% block content %}

@@ -3,6 +3,34 @@
 
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#services",
+    "name": "{{ page_seo_title|default:'Software & Web Engineering Services'|escapejs }}",
+    "description": "{{ page_seo_description|escapejs }}",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "mainEntity": {
+        "@type": "OfferCatalog",
+        "name": "{% trans 'Software Engineering Services' %}",
+        "itemListElement": [
+            {% for svc in services_list %}
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "{{ svc.title|escapejs }}",
+                    "description": "{{ svc.description|truncatewords:25|escapejs }}",
+                    "url": "{{ SITE_URL }}{% url 'core:service_detail' svc.slug %}"
+                }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+}
+</script>
 {% endblock %}
 
 {% block content %}

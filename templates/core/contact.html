@@ -16,7 +16,7 @@
         "@type": "ProfessionalService",
         "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}",
-        "url": "{{ SITE_URL }}/",
+        "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/",
         "logo": "{{ SITE_URL }}{% static 'images/logo.png' %}",
         "email": "{{ config.email|default:'contact@getnexiro.com' }}",
         "telephone": "{{ config.phone|default:'+212 787 862 187' }}",

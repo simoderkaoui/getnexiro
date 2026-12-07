@@ -1,6 +1,26 @@
 {% extends "base.html" %}
 {% load static i18n %}
 
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#webpage",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "name": "{{ config.home_seo_title|default:'getNexiro — Web & App Development Agency in Tangier'|escapejs }}",
+    "description": "{{ config.home_seo_description|default:config.meta_description|escapejs }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "isPartOf": {"@id": "{{ SITE_URL }}/#website"},
+    "about": {"@id": "{{ SITE_URL }}/#organization"},
+    "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "{{ SITE_URL }}{% static 'images/og-image.png' %}"
+    }
+}
+</script>
+{% endblock %}
+
 {% block content %}
 {# ══════ HERO ══════ #}
 <section class="hero-section">
@@ -269,7 +289,7 @@
                         <p class="hub-card-desc">{% trans "Mediterranean nearshore gateway to Europe (GMT+1) & Tanger Med supply chain software." %}</p>
                         <span class="hub-card-link">{% trans "Explore Tangier Hub" %} →</span>
                     </a>
-                    <a href="{% url 'core:city_service_page' 'web-development' 'tetouan' %}" class="hub-card glass-card">
+                    <a href="{% url 'core:city_service_page' 'web-development' 'tetouan' %}" rel="nofollow" class="hub-card glass-card">
                         <div class="hub-card-header">
                             <span class="hub-radar-beacon"></span>
                             <span class="hub-city-name">Tétouan 🇲🇦</span>
@@ -278,7 +298,7 @@
                         <p class="hub-card-desc">{% trans "Design systems, mobile commerce & coastal enterprise digitisation." %}</p>
                         <span class="hub-card-link">{% trans "Explore Tétouan Hub" %} →</span>
                     </a>
-                    <a href="{% url 'core:city_service_page' 'web-development' 'fes' %}" class="hub-card glass-card">
+                    <a href="{% url 'core:city_service_page' 'web-development' 'fes' %}" rel="nofollow" class="hub-card glass-card">
                         <div class="hub-card-header">
                             <span class="hub-radar-beacon"></span>
                             <span class="hub-city-name">Fès 🇲🇦</span>
@@ -287,7 +307,7 @@
                         <p class="hub-card-desc">{% trans "Academic software engineering & high-throughput enterprise backend data engines." %}</p>
                         <span class="hub-card-link">{% trans "Explore Fès Hub" %} →</span>
                     </a>
-                    <a href="{% url 'core:city_service_page' 'web-development' 'meknes' %}" class="hub-card glass-card">
+                    <a href="{% url 'core:city_service_page' 'web-development' 'meknes' %}" rel="nofollow" class="hub-card glass-card">
                         <div class="hub-card-header">
                             <span class="hub-radar-beacon"></span>
                             <span class="hub-city-name">Meknès 🇲🇦</span>

@@ -42,7 +42,6 @@ Sitemap: {site_url}/sitemap.xml
     return HttpResponse(content.strip(), content_type='text/plain')
 
 
-@cache_page(60 * 30)  # Cache sitemap for 30 minutes
 def sitemap_xml(request):
     """
     Generate an accurate multilingual sitemap.xml with xhtml:link alternates.
@@ -55,7 +54,7 @@ def sitemap_xml(request):
 
     # Get SiteConfig updated_at or fallback date
     config = SiteConfig.load()
-    base_lastmod = '2026-11-10'
+    base_lastmod = '2026-12-07'
 
     url_entries = []
 
@@ -93,6 +92,9 @@ def sitemap_xml(request):
         ('core:blog', '0.8', 'daily'),
         ('core:packages', '0.8', 'monthly'),
         ('core:store', '0.9', 'daily'),
+        ('core:quote_wizard', '0.8', 'monthly'),
+        ('core:booking', '0.7', 'monthly'),
+        ('core:lead_magnet', '0.7', 'monthly'),
         ('core:contact', '0.8', 'monthly'),
         ('core:client_dashboard_demo', '0.7', 'monthly'),
     ]
@@ -146,6 +148,11 @@ def sitemap_xml(request):
         if prod.slug:
             lm = prod.updated_at.strftime('%Y-%m-%d') if prod.updated_at else base_lastmod
             add_multilingual_page('core:store_product', kwargs={'slug': prod.slug}, priority='0.8', changefreq='weekly', lastmod=lm)
+
+    # 9. Published Authors with Articles
+    for author in Author.objects.filter(posts__status='published', posts__noindex=False).distinct():
+        if author.slug:
+            add_multilingual_page('core:author_detail', kwargs={'slug': author.slug}, priority='0.5', changefreq='monthly', lastmod=base_lastmod)
 
     # Reset language to default
     activate('en')

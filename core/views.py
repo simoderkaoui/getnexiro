@@ -536,6 +536,10 @@ def quote_wizard(request):
             'feature_rules': feature_rules,
         })
 
+    ctx['breadcrumbs'] = [
+        {'name': _('Home'), 'url': reverse('core:home')},
+        {'name': _('Project Quote'), 'url': request.path},
+    ]
     return render(request, 'core/quote_wizard.html', ctx)
 
 
@@ -707,6 +711,10 @@ def booking(request):
         'form': form,
         'slots_by_day_json': json.dumps(slots_by_day),
         'booked_slots_json': json.dumps(booked_json),
+        'breadcrumbs': [
+            {'name': _('Home'), 'url': reverse('core:home')},
+            {'name': _('Book a Call'), 'url': request.path},
+        ],
     })
     return render(request, 'core/booking.html', ctx)
 
@@ -714,6 +722,10 @@ def booking(request):
 def lead_magnet(request):
     """Lead magnet download page with double opt-in."""
     ctx = _get_common_context()
+    ctx['breadcrumbs'] = [
+        {'name': _('Home'), 'url': reverse('core:home')},
+        {'name': _('Launch Checklist'), 'url': request.path},
+    ]
 
     if request.method == 'POST':
         form = SubscriberForm(request.POST)

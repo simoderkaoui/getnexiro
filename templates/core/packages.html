@@ -3,6 +3,31 @@
 
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#packages",
+    "name": "{{ page_seo_title|default:'Transparent Development Packages'|escapejs }}",
+    "description": "{{ page_seo_description|escapejs }}",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "mainEntity": {
+        "@type": "OfferCatalog",
+        "name": "{% trans 'Web & Software Development Packages' %}",
+        "itemListElement": [
+            {% for pkg in packages %}
+            {
+                "@type": "Offer",
+                "name": "{{ pkg.name|escapejs }}",
+                "description": "{{ pkg.description|truncatewords:25|escapejs }}",
+                "url": "{{ SITE_URL }}{{ request.path }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+}
+</script>
 {% endblock %}
 
 {% block content %}
@@ -126,6 +151,7 @@
 
                 <div class="package-cta">
                     <a href="{% url 'core:quote_wizard' %}{% if pkg.prefill_project_type %}?type={{ pkg.prefill_project_type }}{% endif %}"
+                       {% if pkg.prefill_project_type %}rel="nofollow"{% endif %}
                        class="btn {% if pkg.is_featured %}btn-primary{% else %}btn-secondary{% endif %} btn-full">
                         {% trans "Get Started" %} →
                     </a>

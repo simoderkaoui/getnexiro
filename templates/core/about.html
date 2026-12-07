@@ -14,8 +14,9 @@
     "inLanguage": "{{ LANGUAGE_CODE }}",
     "mainEntity": {
         "@type": "ProfessionalService",
+        "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}",
-        "url": "{{ SITE_URL }}"
+        "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/"
     }
 }
 </script>

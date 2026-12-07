@@ -240,7 +240,9 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
             context.get('page') or
             context.get('post') or
             context.get('project') or
-            context.get('service')
+            context.get('service') or
+            context.get('product') or
+            context.get('author')
         )
 
     # 2. Determine Title
@@ -293,6 +295,31 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
                 'fr': 'Packs de Développement Web Transparents',
                 'ar': 'باقات تطوير شفافة للشركات',
             },
+            'store': {
+                'en': 'Developer Hardware, Tools & Merch Store',
+                'fr': 'Boutique Matériel Développeur & Outils SaaS',
+                'ar': 'متجر أدوات ومعدات المطورين',
+            },
+            'booking': {
+                'en': 'Book a Free Engineering Discovery Call',
+                'fr': 'Réserver un Appel Découverte Gratuit',
+                'ar': 'احجز مكالمة استكشافية مجانية',
+            },
+            'quote_wizard': {
+                'en': 'Interactive Project Cost & Scope Estimator',
+                'fr': 'Estimateur Interactif de Devis & Projet',
+                'ar': 'حاسبة تقدير تكلفة المشروع البرمجي',
+            },
+            'lead_magnet': {
+                'en': 'Free Enterprise Website Launch Checklist',
+                'fr': 'Checklist Gratuite Lancement Site Web',
+                'ar': 'قائمة مراجعة مجانية لإطلاق موقعك',
+            },
+            'client_dashboard_demo': {
+                'en': 'Live Client Portal & Project Tracking Demo',
+                'fr': 'Démo Portail Client & Suivi de Projet',
+                'ar': 'عرض مباشر لبوابة متابعة مشاريع العملاء',
+            },
         }
         if url_name in default_titles:
             raw_title = default_titles[url_name].get(lang, default_titles[url_name]['en'])
@@ -323,10 +350,13 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
     # 4. Canonical URL (Strip tracking & non-canonical parameters, auto-clean chained paths)
     from core.middleware import clean_language_path
     clean_path = clean_language_path(request.path) if request else f"/{lang}/"
+    page_suffix = ''
     if request and 'page' in request.GET:
         page_val = request.GET.get('page')
         if page_val and page_val.isdigit() and int(page_val) > 1:
-            clean_path = f"{clean_path}?page={page_val}"
+            if not any(k in request.GET for k in ('category', 'search', 'q', 'type', 'sort')):
+                page_suffix = f"?page={page_val}"
+                clean_path = f"{clean_path}{page_suffix}"
 
     # Always ensure canonical URL is RFC 3986 compliant (properly percent-encoded, never unescaped spaces)
     clean_path = urllib.parse.quote(clean_path, safe='/:?=&')
@@ -337,12 +367,16 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
     base_request_path = clean_language_path(request.path) if request else '/'
     for alt_lang in ['en', 'fr', 'ar']:
         alt_path = translate_url(base_request_path, alt_lang) or f"/{alt_lang}/"
+        if page_suffix:
+            alt_path = f"{alt_path}{page_suffix}"
         alt_path = urllib.parse.quote(alt_path, safe='/:?=&')
         hreflang_alternates.append({
             'lang': alt_lang,
             'url': f"{site_url}{alt_path}",
         })
     en_path = translate_url(base_request_path, 'en') or '/en/'
+    if page_suffix:
+        en_path = f"{en_path}{page_suffix}"
     en_path = urllib.parse.quote(en_path, safe='/:?=&')
     x_default_url = f"{site_url}{en_path}"
 
@@ -363,6 +397,9 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
                     og_image_height = img_field.height
                 except Exception:
                     pass
+        elif getattr(obj, 'display_image_url', None):
+            disp = obj.display_image_url
+            og_image_url = request.build_absolute_uri(disp) if (request and str(disp).startswith('/')) else disp
 
     config = context.get('config')
     if not og_image_url and config and getattr(config, 'default_og_image', None):
@@ -396,15 +433,26 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
     og_locale = locale_map.get(lang, 'en_US')
     og_alternate_locales = [v for k, v in locale_map.items() if k != lang]
 
-    # 8. Type
+    # 8. Type & Product Meta
     is_article = False
+    is_product = False
+    product_price = ''
+    product_currency = context.get('currency') or 'USD'
     if og_type:
         resolved_og_type = og_type
+        if og_type == 'product':
+            is_product = True
     elif obj and obj.__class__.__name__ == 'BlogPost':
         resolved_og_type = 'article'
         is_article = True
+    elif obj and obj.__class__.__name__ == 'StoreItem':
+        resolved_og_type = 'product'
+        is_product = True
     else:
         resolved_og_type = 'website'
+
+    if is_product and obj:
+        product_price = context.get('product_price_curr') or getattr(obj, 'price_usd', '')
 
     article_published_time = ''
     article_modified_time = ''
@@ -422,6 +470,104 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
         else:
             article_author = getattr(obj, 'author_name', '') or 'getNexiro'
 
+    # 8b. Rich Localized SEO Keywords & Author
+    kw_parts = []
+    explicit_kw = context.get('page_seo_keywords')
+    if explicit_kw:
+        kw_parts.append(str(explicit_kw))
+    if obj:
+        for attr in ('meta_keywords', 'tags', 'title', 'name'):
+            val = getattr(obj, attr, None)
+            if val:
+                kw_parts.append(str(val))
+                if attr in ('title', 'name'):
+                    break
+        if getattr(obj, 'meta_keywords', None):
+            kw_parts.append(str(obj.meta_keywords))
+        if getattr(obj, 'tags', None):
+            kw_parts.append(str(obj.tags))
+        if hasattr(obj, 'tech_list') and obj.tech_list:
+            kw_parts.extend([str(t) for t in obj.tech_list[:6]])
+        cat = getattr(obj, 'category', None)
+        if cat:
+            kw_parts.append(str(getattr(cat, 'name', cat)))
+        if getattr(obj, 'city', None):
+            kw_parts.append(f"{obj.city} software development")
+
+    resolver_match = getattr(request, 'resolver_match', None)
+    url_name = getattr(resolver_match, 'url_name', '') if resolver_match else ''
+    route_keywords = {
+        'home': {
+            'en': 'getNexiro, web development agency Tangier, software engineering Morocco, custom SaaS development, mobile app studio Morocco, Django React experts, nearshore software Tangier, developer gear store Morocco',
+            'fr': 'getNexiro, agence développement web Tanger, studio logiciel Maroc, création application mobile, SaaS sur mesure, ingénierie Django React, boutique développeurs Maroc',
+            'ar': 'جيت نكسيرو, شركة تطوير مواقع طنجة, وكالة برمجيات المغرب, تصميم تطبيقات الجوال, تطوير منصات SaaS, متجر أدوات المطورين المغرب',
+        },
+        'about': {
+            'en': 'about getNexiro, Tangier software engineering team, nearshore tech studio Morocco, custom digital systems studio',
+            'fr': 'à propos getNexiro, équipe ingénierie logicielle Tanger, agence tech nearshore Maroc, studio développement web',
+            'ar': 'عن getNexiro, فريق هندسة البرمجيات طنجة, وكالة برمجة المغرب, استوديو تطوير الأنظمة الرقمية',
+        },
+        'services': {
+            'en': 'custom web development Morocco, iOS Android mobile apps Tangier, UI UX design systems, API microservices, Cloud DevOps CI/CD engineering',
+            'fr': 'développement web sur mesure Maroc, applications mobiles Tanger, design UI UX, microservices API, Cloud DevOps CI/CD',
+            'ar': 'تطوير مواقع مخصصة المغرب, تطبيقات الجوال طنجة, تصميم واجهات UI UX, هندسة APIs, الحوسبة السحابية DevOps',
+        },
+        'projects': {
+            'en': 'getNexiro portfolio, software case studies Morocco, FinTech dashboard, enterprise SaaS architecture, e-commerce engineering projects',
+            'fr': 'portfolio getNexiro, études de cas web Maroc, plateforme FinTech, architecture SaaS, réalisations e-commerce',
+            'ar': 'أعمال getNexiro, دراسات حالة برمجية المغرب, مشاريع تطبيقات الويب, منصات SaaS, متاجر إلكترونية احترافية',
+        },
+        'blog': {
+            'en': 'software engineering blog, Django architecture tutorials, technical SEO Morocco, SaaS product engineering, AI developer tools',
+            'fr': 'blog ingénierie logicielle, tutoriels architecture Django, SEO technique Maroc, développement SaaS, outils IA développeurs',
+            'ar': 'مدونة هندسة البرمجيات, مقالات تطوير الويب والسيو, معمارية SaaS, أدوات الذكاء الاصطناعي للمطورين',
+        },
+        'packages': {
+            'en': 'website development pricing Morocco, custom SaaS packages Tangier, enterprise app development cost, transparent software agency pricing',
+            'fr': 'tarifs création site web Maroc, packs développement SaaS Tanger, devis application web entreprise',
+            'ar': 'أسعار تصميم المواقع المغرب, باقات تطوير البرمجيات طنجة, تكلفة بناء تطبيق ومتجر إلكتروني',
+        },
+        'store': {
+            'en': 'getNexiro Dev Store, mechanical keyboards Morocco, USB-C hub developer gear, ESP32 IoT dev kit, SaaS Django boilerplate, dropshipping Morocco Cash on Delivery PayPal',
+            'fr': 'boutique développeurs getNexiro Maroc, clavier mécanique, hub USB-C, kit IoT ESP32, paiement à la livraison COD Maroc, PayPal international',
+            'ar': 'متجر المطورين getNexiro المغرب, لوحات مفاتيح ميكانيكية, أدوات المطورين, الدفع عند الاستلام المغرب, بايبال دولي',
+        },
+        'store_product': {
+            'en': 'developer hardware Morocco, cash on delivery dropshipping, PayPal checkout, getNexiro Dev Store',
+            'fr': 'matériel développeur Maroc, paiement à la livraison, paiement PayPal, boutique getNexiro',
+            'ar': 'أدوات ومعدات المطورين المغرب, الدفع عند الاستلام, بايبال, متجر getNexiro',
+        },
+        'contact': {
+            'en': 'contact getNexiro Tangier, hire software developers Morocco, request web development quote Tangier Free Zone',
+            'fr': 'contacter getNexiro Tanger, embaucher développeurs Maroc, devis projet web Tanger',
+            'ar': 'تواصل مع getNexiro طنجة, طلب عرض سعر مشروع برمجي, شركة برمجة طنجة المغرب',
+        },
+        'quote_wizard': {
+            'en': 'software project cost estimator, web app quote calculator Morocco, custom SaaS pricing wizard',
+            'fr': 'estimateur coût projet logiciel, calculateur devis application web Maroc',
+            'ar': 'حاسبة تكلفة المشروع البرمجي, طلب عرض سعر تطبيق أو موقع إلكتروني المغرب',
+        },
+        'booking': {
+            'en': 'book technical discovery call, Tangier software architecture consultation, getNexiro meeting scheduler',
+            'fr': 'réserver appel découverte technique, consultation architecture logicielle Tanger',
+            'ar': 'حجز مكالمة استشارة تقنية مجانية, استشارة هندسة البرمجيات طنجة',
+        },
+    }
+    base_kw_str = route_keywords.get(url_name, route_keywords['home']).get(lang, route_keywords['home']['en'])
+    kw_parts.append(base_kw_str)
+    # Deduplicate while preserving order
+    seen_kw = set()
+    final_kw_list = []
+    for chunk in kw_parts:
+        for item in str(chunk).split(','):
+            clean_item = ' '.join(item.split()).strip()
+            low = clean_item.lower()
+            if clean_item and low not in seen_kw and len(final_kw_list) < 16:
+                seen_kw.add(low)
+                final_kw_list.append(clean_item)
+    seo_keywords = ', '.join(final_kw_list)
+    seo_author = article_author or 'getNexiro Engineering Team'
+
     # 9. Noindex
     is_noindex = False
     if noindex is not None:
@@ -434,6 +580,8 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
     seo_data = {
         'seo_title': final_title,
         'seo_description': final_description,
+        'seo_keywords': seo_keywords,
+        'seo_author': seo_author,
         'canonical_url': canonical_url,
         'hreflang_alternates': hreflang_alternates,
         'x_default_url': x_default_url,
@@ -447,6 +595,8 @@ def render_seo(context, obj=None, title=None, description=None, image=None, noin
         'article_published_time': article_published_time,
         'article_modified_time': article_modified_time,
         'article_author': article_author,
+        'product_price': product_price,
+        'product_currency': product_currency,
     }
 
     rendered_html = render_to_string('core/includes/seo_meta.html', seo_data, request=request)

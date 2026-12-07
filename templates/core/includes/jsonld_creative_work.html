@@ -5,20 +5,29 @@
 {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
+    "@id": "{{ SITE_URL }}{{ request.path }}#work",
     "name": "{{ project.title|escapejs }}",
     "headline": "{{ project.seo_title|default:project.title|escapejs }}",
     "description": "{{ project.seo_description|default:project.description|truncatewords:30|escapejs }}",
     "url": "{{ SITE_URL }}{{ request.path }}",
+    {% if project.category %}
+    "genre": "{{ project.category.name|escapejs }}",
+    {% endif %}
+    {% if project.technologies %}
+    "keywords": "{{ project.technologies|escapejs }}",
+    {% endif %}
     {% if project.image %}
     "image": "{{ SITE_URL }}{{ project.image.url }}",
     {% endif %}
     "creator": {
         "@type": "Organization",
+        "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}",
-        "url": "{{ SITE_URL }}"
+        "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/"
     },
     "provider": {
         "@type": "Organization",
+        "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}"
     },
     "inLanguage": "{{ LANGUAGE_CODE }}"

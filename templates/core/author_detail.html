@@ -16,8 +16,9 @@
     {% endif %}
     "worksFor": {
         "@type": "Organization",
+        "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}",
-        "url": "{{ SITE_URL }}"
+        "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/"
     },
     "sameAs": {{ author.same_as_json|safe }}
 }

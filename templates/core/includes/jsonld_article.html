@@ -45,12 +45,15 @@
                 "@type": "Organization",
                 "@id": "{{ SITE_URL }}/#organization",
                 "name": "{{ config.site_name|default:'getNexiro' }}",
-                "url": "{{ SITE_URL }}/",
+                "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/",
                 "logo": {
                     "@type": "ImageObject",
                     "url": "{{ SITE_URL }}{% static 'images/logo.png' %}"
                 }
             },
+            {% if post.meta_keywords or post.tags %}
+            "keywords": "{{ post.meta_keywords|default:post.tags|escapejs }}",
+            {% endif %}
             {% if post.category %}
             "articleSection": "{{ post.category.name|escapejs }}",
             {% endif %}

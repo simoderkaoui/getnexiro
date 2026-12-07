@@ -11,9 +11,10 @@
     "description": "{{ page.seo_description|default:page.intro|truncatewords:30|escapejs }}",
     "url": "{{ SITE_URL }}{{ request.path }}",
     "provider": {
-        "@type": "Organization",
+        "@type": "ProfessionalService",
+        "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ config.site_name|default:'getNexiro' }}",
-        "url": "{{ SITE_URL }}"
+        "url": "{{ SITE_URL }}/{{ LANGUAGE_CODE }}/"
     },
     "areaServed": {
         "@type": "City",

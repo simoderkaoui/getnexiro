@@ -9,18 +9,60 @@
 {% include "core/includes/jsonld_breadcrumb.html" %}
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org/",
+  "@context": "https://schema.org",
   "@type": "Product",
+  "@id": "{{ SITE_URL }}{{ product.get_absolute_url }}#product",
   "name": "{{ product.title|escapejs }}",
-  "description": "{{ product.short_description|escapejs }}",
+  "description": "{{ product.short_description|default:product.description|truncatewords:40|escapejs }}",
   "sku": "{{ product.sku|escapejs }}",
+  "url": "{{ SITE_URL }}{{ product.get_absolute_url }}",
+  {% if product.display_image_url %}
+  "image": [
+    "{% if '://' in product.display_image_url %}{{ product.display_image_url }}{% else %}{{ SITE_URL }}{{ product.display_image_url }}{% endif %}"
+  ],
+  {% endif %}
+  {% if product.category %}
+  "category": "{{ product.category.name|escapejs }}",
+  {% endif %}
   "brand": { "@type": "Brand", "name": "getNexiro" },
+  {% if product.sales_count and product.rating %}
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{{ product.rating }}",
+    "reviewCount": "{{ product.sales_count }}"
+  },
+  {% endif %}
   "offers": {
     "@type": "Offer",
     "priceCurrency": "{{ currency }}",
     "price": "{{ product_price_curr }}",
+    "itemCondition": "https://schema.org/NewCondition",
     "availability": "https://schema.org/InStock",
-    "url": "{{ SITE_URL }}{{ product.get_absolute_url }}"
+    "url": "{{ SITE_URL }}{{ product.get_absolute_url }}",
+    "seller": {
+      "@type": "Organization",
+      "@id": "{{ SITE_URL }}/#organization",
+      "name": "{{ config.site_name|default:'getNexiro' }}"
+    },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingDestination": [
+        { "@type": "DefinedRegion", "addressCountry": "MA" },
+        { "@type": "DefinedRegion", "addressCountry": "US" },
+        { "@type": "DefinedRegion", "addressCountry": "FR" }
+      ],
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 2, "unitCode": "DAY" },
+        "transitTime": { "@type": "QuantitativeValue", "minValue": {% if product.is_digital %}0{% else %}2{% endif %}, "maxValue": {% if product.is_digital %}0{% else %}12{% endif %}, "unitCode": "DAY" }
+      }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "MA",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": 14
+    }
   }
 }
 </script>

@@ -3,6 +3,18 @@
 
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": "{{ SITE_URL }}{{ request.path }}#blog",
+    "name": "{{ page_seo_title|default:'getNexiro Tech & Engineering Blog'|escapejs }}",
+    "description": "{{ page_seo_description|escapejs }}",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "publisher": {"@id": "{{ SITE_URL }}/#organization"}
+}
+</script>
 {% endblock %}
 
 {% block extra_head %}
@@ -211,7 +223,7 @@
             {% if search_query %}
             <div class="blog-search-feedback">
                 <span>{% trans "Showing results for" %}: <strong style="color: #38bdf8;">"{{ search_query }}"</strong></span>
-                <a href="{% url 'core:blog' %}{% if active_category %}?category={{ active_category }}{% endif %}" class="blog-search-clear">✕ {% trans "Clear search" %}</a>
+                <a href="{% url 'core:blog' %}{% if active_category %}?category={{ active_category }}{% endif %}" {% if active_category %}rel="nofollow"{% endif %} class="blog-search-clear">✕ {% trans "Clear search" %}</a>
             </div>
             {% endif %}
         </div>
@@ -272,7 +284,7 @@
         {% if is_paginated and page_obj.has_other_pages %}
         <nav class="pagination-nav" aria-label="{% trans 'Blog pages' %}" style="margin-top: 3.5rem; display: flex; justify-content: center; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
             {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">
+            <a href="{% if page_obj.previous_page_number == 1 %}{% url 'core:blog' %}{% if active_category %}?category={{ active_category }}{% if search_query %}&search={{ search_query }}{% endif %}{% elif search_query %}?search={{ search_query }}{% endif %}{% else %}?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% endif %}" {% if active_category or search_query %}rel="nofollow"{% endif %} class="btn btn-outline btn-sm">
                 ← {% trans "Previous" %}
             </a>
             {% endif %}
@@ -281,14 +293,14 @@
             {% if page_obj.number == num %}
             <span class="btn btn-primary btn-sm active" style="min-width: 38px;">{{ num }}</span>
             {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <a href="?page={{ num }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm" style="min-width: 38px;">
+            <a href="{% if num == 1 %}{% url 'core:blog' %}{% if active_category %}?category={{ active_category }}{% if search_query %}&search={{ search_query }}{% endif %}{% elif search_query %}?search={{ search_query }}{% endif %}{% else %}?page={{ num }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% endif %}" {% if active_category or search_query %}rel="nofollow"{% endif %} class="btn btn-outline btn-sm" style="min-width: 38px;">
                 {{ num }}
             </a>
             {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">
+            <a href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" {% if active_category or search_query %}rel="nofollow"{% endif %} class="btn btn-outline btn-sm">
                 {% trans "Next" %} →
             </a>
             {% endif %}
