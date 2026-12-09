@@ -1648,8 +1648,21 @@ class SEOMasterTestSuite(TestCase):
                 self.assertTrue(len(scripts) >= 1, f"No JSON-LD script found on {url}")
                 for s in scripts:
                     try:
-                        data = json.loads(s.string)
+                        dups_found = []
+
+                        def _no_dup_hook(pairs):
+                            seen = set()
+                            obj = {}
+                            for k, v in pairs:
+                                if k in seen:
+                                    dups_found.append(k)
+                                seen.add(k)
+                                obj[k] = v
+                            return obj
+
+                        data = json.loads(s.string, object_pairs_hook=_no_dup_hook)
                         self.assertIsInstance(data, dict)
+                        self.assertEqual(dups_found, [], f"Duplicate JSON-LD keys on {url}: {dups_found}")
                     except Exception as e:
                         self.fail(f"Invalid JSON-LD on {url}: {e}\nScript:\n{s.string}")
 
