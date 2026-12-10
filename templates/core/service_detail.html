@@ -4,6 +4,28 @@
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
 {% include "core/includes/jsonld_service.html" %}
+{% if service_faqs %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#faq",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "mainEntity": [
+        {% for faq in service_faqs %}
+        {
+            "@type": "Question",
+            "name": "{{ faq.question|escapejs }}",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "{{ faq.answer|striptags|escapejs }}"
+            }
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ]
+}
+</script>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -660,7 +682,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </a>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem;">
                 {% for proj in related_projects %}
                 <a href="{% url 'core:project_detail' proj.slug %}" class="glass-card" style="padding: 1.5rem; text-decoration: none; color: inherit; border-radius: 14px; transition: transform 0.2s ease, border-color 0.2s ease;">
                     {% if proj.category %}<span style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">{{ proj.category.name }}</span>{% endif %}
@@ -757,7 +779,7 @@
                     <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </a>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem;">
                 {% for rpost in related_posts %}
                 <a href="{% url 'core:blog_detail' rpost.slug %}" class="glass-card" style="padding: 1.5rem; text-decoration: none; color: inherit; border-radius: 14px; transition: transform 0.2s ease, border-color 0.2s ease;">
                     {% if rpost.category %}<span style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">{{ rpost.category.name }}</span>{% endif %}

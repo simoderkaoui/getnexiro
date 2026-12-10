@@ -78,9 +78,9 @@
                 <div class="project-card-info">
                     <div>
                         {% if project.category %}<span class="project-card-cat">{{ project.category.name }}</span>{% endif %}
-                        <h3 class="project-card-title">
+                        <h2 class="project-card-title">
                             <a href="{% url 'core:project_detail' project.slug %}" class="project-title-link">{{ project.title }}</a>
-                        </h3>
+                        </h2>
                     </div>
                     {% if project.technologies %}
                     <span class="project-verified-badge">{{ project.technologies|truncatewords:3 }}</span>

@@ -33,7 +33,7 @@
 {% block content %}
 <style>
 .packages-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 2rem; margin-top: 3rem;
 }
 .package-card {
@@ -103,6 +103,9 @@
 @media (max-width: 768px) {
     .packages-grid { grid-template-columns: 1fr; }
     .package-card { padding: 2rem 1.5rem; }
+}
+@media (max-width: 480px) {
+    .package-card { padding: 1.5rem 1.15rem; border-radius: 16px; }
 }
 </style>
 

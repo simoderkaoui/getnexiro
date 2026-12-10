@@ -1777,6 +1777,7 @@ ul {
     line-height: 1;
 }
 
+.contact-info-item h3,
 .contact-info-item h4 {
     font-size: 0.85rem;
     font-weight: 700;
@@ -6404,7 +6405,7 @@ body.sticky-cta-active .back-to-top {
 
 .store-products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 1.5rem;
 }
 .store-product-card {
@@ -6656,6 +6657,7 @@ body.sticky-cta-active .back-to-top {
 .store-specs-box {
     margin-top: 1.5rem;
 }
+.store-specs-box h2,
 .store-specs-box h3 {
     font-size: 1.05rem;
     margin-bottom: 0.65rem;
@@ -7159,6 +7161,101 @@ body.sticky-cta-active .back-to-top {
         width: auto;
         max-width: none;
     }
+    .store-toolbar {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+    .store-search-form {
+        flex: 1 1 100%;
+    }
+    .store-toolbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .store-buy-row {
+        flex-wrap: wrap;
+    }
+    .store-buy-row .btn {
+        flex: 1 1 140px;
+    }
+}
+
+/* ── Tablet & Compact Mobile Navbar + Global Responsive Safeguards ── */
+@media (max-width: 1200px) and (min-width: 993px) {
+    .navbar {
+        padding: 0.45rem 1rem;
+    }
+    .navbar-links {
+        gap: 0.15rem;
+    }
+    .nav-link {
+        padding: 0.45rem 0.65rem;
+        font-size: 0.82rem;
+    }
+    .navbar-actions {
+        gap: 0.45rem;
+    }
+    .spotlight-kbd {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .navbar {
+        padding: 0.35rem 0.75rem;
+    }
+    .brand-logo-img {
+        height: 32px;
+    }
+    .navbar-actions {
+        gap: 0.4rem;
+    }
+    .nav-spotlight-btn {
+        display: none;
+    }
+    .flag-btn {
+        padding: 3px;
+    }
+    .flag-icon {
+        width: 18px;
+        height: 13px;
+    }
+    .page-header {
+        padding-top: 6.5rem;
+        padding-bottom: 2.5rem;
+    }
+    .page-title {
+        font-size: clamp(1.65rem, 7vw, 2.25rem);
+    }
+    .blog-breadcrumb,
+    .breadcrumb-nav {
+        flex-wrap: wrap;
+        max-width: 100%;
+        border-radius: 14px;
+        font-size: 0.78rem;
+    }
+}
+
+/* Prevent wide code, pre, tables, and embeds from overflowing mobile screens */
+.blog-article-body img,
+.legal-content img,
+.service-detail-page img,
+.case-study-grid img {
+    max-width: 100%;
+    height: auto;
+}
+.blog-article-body pre,
+.legal-content pre {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.blog-article-body table,
+.legal-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 

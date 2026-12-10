@@ -25,7 +25,7 @@
                 <div class="hover-cart-item" data-cart-key="{{ item.key }}">
                     <a href="{{ item.url }}" class="hover-cart-thumb">
                         {% if item.thumb %}
-                        <img src="{{ item.thumb }}" alt="{{ item.title }}" loading="lazy">
+                        <img src="{{ item.thumb }}" alt="{{ item.title }}" width="96" height="72" loading="lazy" decoding="async">
                         {% else %}
                         <span>{{ item.emoji }}</span>
                         {% endif %}

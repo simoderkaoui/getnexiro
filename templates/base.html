@@ -30,6 +30,7 @@
     {% endif %}
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
     <link rel="manifest" href="{% static 'site.webmanifest' %}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ SITE_URL }}/sitemap.xml">
     <meta name="theme-color" content="#080b10">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -70,9 +71,9 @@
             transform: translateX(50%);
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.8">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=8.9">
     {% if LANGUAGE_BIDI %}
-    <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.6">
+    <link rel="stylesheet" href="{% static 'css/rtl.css' %}?v=7.7">
     {% endif %}
 
     {# ── JSON-LD Structured Data (Organization + LocalBusiness) ── #}
@@ -238,7 +239,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </div>
 
                 <div class="footer-col">
-                    <h4 class="footer-heading">{% trans "Navigation" %}</h4>
+                    <h3 class="footer-heading">{% trans "Navigation" %}</h3>
                     <ul class="footer-links">
                         <li><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
                         <li><a href="{% url 'core:about' %}">{% trans "About Us" %}</a></li>
@@ -253,7 +254,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </div>
 
                 <div class="footer-col">
-                    <h4 class="footer-heading">{% trans "Our Services" %}</h4>
+                    <h3 class="footer-heading">{% trans "Our Services" %}</h3>
                     <ul class="footer-links">
                         <li><a href="{% url 'core:service_detail' 'web-development' %}">{% trans "Web Development" %}</a></li>
                         <li><a href="{% url 'core:service_detail' 'mobile-applications' %}">{% trans "Mobile Applications" %}</a></li>
@@ -264,7 +265,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </div>
 
                 <div class="footer-col footer-contact-col">
-                    <h4 class="footer-heading">{% trans "Contact Us" %}</h4>
+                    <h3 class="footer-heading">{% trans "Contact Us" %}</h3>
                     <ul class="footer-links footer-contact-info">
                         <li class="contact-info-item-text">
                             <span class="info-emoji" aria-hidden="true" style="color:#00f5a0; display:inline-flex; align-items:center;">

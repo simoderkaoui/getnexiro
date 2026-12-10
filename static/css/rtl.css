@@ -334,3 +334,17 @@
     right: auto;
     left: 0;
 }
+
+@media (max-width: 640px) {
+    [dir="rtl"] .hover-cart-dropdown {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: none;
+    }
+    [dir="rtl"] .store-toolbar-right,
+    [dir="rtl"] .breadcrumb-nav,
+    [dir="rtl"] .store-filters-wrap {
+        text-align: right;
+    }
+}

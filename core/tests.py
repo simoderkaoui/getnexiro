@@ -2540,3 +2540,19 @@ class StoreDropshipAndPaymentTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, '/en/store/')
         self.assertContains(res, self.gear.get_absolute_url())
+
+    def test_x_robots_tag_and_image_cls_attributes(self):
+        """Utility/JSON endpoints emit X-Robots-Tag: noindex, nofollow and store imgs declare width/height."""
+        res_search = self.client.get('/en/search/?q=django')
+        self.assertEqual(res_search.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+
+        res_cart = self.client.get('/en/store/cart/')
+        self.assertEqual(res_cart.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+
+        res_store = self.client.get('/en/store/')
+        self.assertContains(res_store, 'width="800"')
+        self.assertContains(res_store, 'height="600"')
+
+        res_prod = self.client.get(self.gear.get_absolute_url())
+        self.assertContains(res_prod, 'width="800"')
+        self.assertContains(res_prod, 'height="600"')

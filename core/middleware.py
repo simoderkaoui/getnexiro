@@ -285,6 +285,16 @@ class SecurityHeadersMiddleware:
             'payment=(), usb=(), magnetometer=(), gyroscope=()'
         )
 
+        # Prevent indexing of utility, AJAX, cart, payment, and confirmation endpoints
+        noindex_prefixes = (
+            '/search/', '/newsletter/', '/store/cart/', '/store/checkout/',
+            '/store/currency/', '/store/payment/', '/store/order/',
+            '/confirm/', '/unsubscribe/',
+        )
+        req_path = request.path or '/'
+        if any(seg in req_path for seg in noindex_prefixes):
+            response.setdefault('X-Robots-Tag', 'noindex, nofollow')
+
         # Content-Security-Policy — allow only trusted origins
         # Relaxed enough for GTM, Google Fonts, YouTube embeds, PayPal, and inline styles
         if not request.path.startswith('/admin/'):

@@ -266,6 +266,7 @@
     letter-spacing: 0.5px;
     margin-bottom: 0.6rem;
 }
+.blog-cta-box h3,
 .blog-cta-box h4 {
     font-size: 1.05rem; color: #f8fafc; margin-bottom: 0.5rem;
     font-weight: 700;
@@ -280,7 +281,7 @@
 .blog-related { margin-top: 4rem; }
 .blog-related-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 1.5rem;
 }
 .blog-related-card {
@@ -295,6 +296,7 @@
     border-color: rgba(56,189,248,0.25);
     transform: translateY(-3px);
 }
+.blog-related-card h3,
 .blog-related-card h4 {
     font-size: 1rem; color: #f8fafc; margin-bottom: 0.4rem;
     font-weight: 600;
@@ -405,7 +407,7 @@
                     <div class="quote-card-glow" aria-hidden="true"></div>
                     <div class="quote-card-content">
                         <div class="quote-card-badge">{% trans "Free Project Calculator" %}</div>
-                        <h3 class="quote-card-title">{% trans "Planning a Similar Project or Need Expert Engineering?" %}</h3>
+                        <h2 class="quote-card-title">{% trans "Planning a Similar Project or Need Expert Engineering?" %}</h2>
                         <p class="quote-card-desc">{% trans "Get an accurate, transparent cost estimate in under 2 minutes with our interactive project quote wizard, or chat directly with our lead architects." %}</p>
                         <div class="quote-card-actions">
                             <a href="{% url 'core:quote_wizard' %}" class="btn btn-primary btn-sm btn-quote-animated">
@@ -435,7 +437,7 @@
                 {# Ask for Quote CTA in Sidebar #}
                 <div class="blog-cta-box">
                     <span class="cta-mini-pill">{% trans "Free Estimate" %}</span>
-                    <h4>{% trans "Need a Project Quote?" %}</h4>
+                    <h3>{% trans "Need a Project Quote?" %}</h3>
                     <p>{% trans "Get an itemized estimate in under 2 minutes with our instant quote calculator." %}</p>
                     <a href="{% url 'core:quote_wizard' %}" class="btn btn-primary btn-sm btn-quote-animated">
                         <span class="quote-pulse-dot" aria-hidden="true"></span>
@@ -547,7 +549,7 @@
                 {% for rp in related_posts %}
                 <a href="{% url 'core:blog_detail' rp.slug %}" class="blog-related-card">
                     {% if rp.category %}<span class="blog-cat-badge" style="font-size:0.65rem;margin-bottom:0.6rem;">{{ rp.category.name }}</span>{% endif %}
-                    <h4>{{ rp.title }}</h4>
+                    <h3>{{ rp.title }}</h3>
                     <p>{{ rp.excerpt|truncatewords:20 }}</p>
                     <div class="meta">{{ rp.author_name }} · {{ rp.reading_time_minutes }} {% trans "min read" %}</div>
                 </a>

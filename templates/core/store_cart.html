@@ -20,7 +20,7 @@
                 <div class="store-cart-row">
                     <a href="{{ line.product.get_absolute_url }}" class="store-cart-thumb">
                         {% if line.product.display_image_url %}
-                        <img src="{{ line.product.display_image_url }}" alt="{{ line.product.title }}">
+                        <img src="{{ line.product.display_image_url }}" alt="{{ line.product.title }}" width="160" height="120" decoding="async">
                         {% else %}
                         <span>{{ line.product.emoji }}</span>
                         {% endif %}

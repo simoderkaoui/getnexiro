@@ -3,6 +3,19 @@
 
 {% block structured_data %}
 {% include "core/includes/jsonld_breadcrumb.html" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "{{ SITE_URL }}{{ request.path }}#webpage",
+    "url": "{{ SITE_URL }}{{ request.path }}",
+    "name": "{{ page.title|escapejs }}",
+    "description": "{{ page.seo_description|default:page.title|escapejs }}",
+    "dateModified": "{{ page.updated_at|date:'c' }}",
+    "inLanguage": "{{ LANGUAGE_CODE|default:'en' }}",
+    "publisher": {"@id": "{{ SITE_URL }}/#organization"}
+}
+</script>
 {% endblock %}
 
 {% block content %}
@@ -16,7 +29,7 @@
 
 <section class="section">
     <div class="container">
-        <div class="legal-content glass-card" style="padding: 2.5rem; max-width: 900px; margin: 0 auto; line-height: 1.85; font-size: 0.95rem;">
+        <div class="legal-content glass-card" style="padding: clamp(1.25rem, 3vw, 2.5rem); max-width: 900px; margin: 0 auto; line-height: 1.85; font-size: 0.95rem; overflow-wrap: break-word;">
             {{ page.body|safe }}
         </div>
     </div>
